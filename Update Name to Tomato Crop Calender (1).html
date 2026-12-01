@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Crop Calender</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (LIGHT DEFAULT + DARK SUPPORT)
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f6f4;
+      --bg-surface: #ffffff;
+      --bg-soft: #f7faf8;
+      --bg-muted: #eef3f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --line-subtle: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --green-primary: #15803d;
+      --green-dark: #166534;
+      --green-light: #dcfce7;
+      --green-text: #14532d;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fcd34d;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --red-border: #fca5a5;
+      --blue-bg: #e0f2fe;
+      --blue-text: #075985;
+      --shadow-card: 0 3px 12px rgba(15, 23, 42, 0.06);
+      --shadow-tile: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius-card: 18px;
+      --radius-tile: 16px;
+      --radius-btn: 12px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
+    }
+
+    body.dark-theme {
+      --bg-app: #0b1116;
+      --bg-surface: #121c24;
+      --bg-soft: #17232d;
+      --bg-muted: #1e2d3a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --line-subtle: #243442;
+      --line-strong: #33485b;
+      --green-primary: #22c55e;
+      --green-dark: #16a34a;
+      --green-light: rgba(34, 197, 94, 0.16);
+      --green-text: #86efac;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-text: #fca5a5;
+      --red-border: rgba(239, 68, 68, 0.35);
+      --blue-bg: rgba(14, 165, 233, 0.16);
+      --blue-text: #7dd3fc;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-tile: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
+
+    /* ==========================================================================
+       2. TOP BAR & SECTION NAVIGATION
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mini-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-mini-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn {
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-soft);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      background-color: var(--bg-muted);
+      border-color: var(--green-primary);
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .section-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      border: 1px solid var(--line-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 36px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--green-primary);
+      color: #ffffff;
+      border-color: var(--green-primary);
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. CARDS, TYPOGRAPHY & MOBILE DASHBOARD LAYOUT
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 4px 2px;
+    }
+
+    .dash-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .dash-greeting {
+      margin: 3px 0 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--green-primary);
+    }
+
+    .dash-welcome {
+      margin: 1px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .emblem-badge {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: var(--shadow-tile);
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 68px;
+    }
+
+    .emblem-code {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .emblem-sub {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Weather Hero Card */
+    .weather-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      background: linear-gradient(135deg, #0b1628 0%, #13294b 58%, #1a3d5c 100%);
+      color: #ffffff;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .weather-date {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .temp-readout {
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .temp-unit {
+      font-size: 1.05rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-left: 2px;
+    }
+
+    .weather-sub-meta {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 4px;
+    }
+
+    .weather-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background-color: rgba(8, 15, 28, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .weather-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .weather-input, .weather-select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      min-height: 36px;
+    }
+
+    .weather-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .weather-select option {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .weather-location-line {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Banner Card */
+    .farming-banner {
+      border-radius: var(--radius-card);
+      background: linear-gradient(120deg, #fef9c3 0%, #dcfce7 52%, #bbf7d0 100%);
+      border: 1px solid #86efac;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #14532d;
+    }
+
+    body.dark-theme .farming-banner {
+      background: linear-gradient(120deg, #163022 0%, #143628 55%, #193b32 100%);
+      border-color: #22543d;
+      color: #dcfce7;
+    }
+
+    .banner-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    .banner-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 2px 0 3px;
+    }
+
+    .banner-desc {
+      font-size: 0.8rem;
+      margin: 0;
+      opacity: 0.92;
+    }
+
+    /* Dashboard Field Photo Showcase */
+    .dash-photo-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .dash-photo-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 190px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-muted);
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .dash-photo-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dash-photo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .dash-photo-caption {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .dash-photo-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* 3-Column Quick Action Tiles */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-tile {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-tile);
+      padding: 13px 8px;
+      box-shadow: var(--shadow-tile);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 88px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .quick-tile:hover {
+      transform: translateY(-1px);
+      border-color: var(--green-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .tile-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       4. FORM CONTROLS, BUTTONS, BADGES & SCALES
+       ========================================================================== */
+    .section-heading {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .section-lead {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-soft);
+      color: var(--text-primary);
+      border-radius: var(--radius-btn);
+      padding: 9px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--green-primary);
+      border-color: var(--green-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      min-height: 32px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-soft);
+      color: var(--text-primary);
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      min-height: 38px;
+    }
+
+    .textarea-control {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-btn);
+      overflow: hidden;
+      background-color: var(--bg-soft);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--green-primary);
+      color: #ffffff;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pill-green { background-color: var(--green-light); color: var(--green-text); }
+    .pill-amber { background-color: var(--amber-bg); color: var(--amber-text); }
+    .pill-red { background-color: var(--red-bg); color: var(--red-text); }
+    .pill-blue { background-color: var(--blue-bg); color: var(--blue-text); }
+
+    /* ==========================================================================
+       5. 5-STAGE TOUR & 12-MONTH / 24-COLUMN GANTT CALENDAR
+       ========================================================================== */
+    .stage-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .stage-chip {
+      border: 1px solid var(--line-subtle);
+      background-color: var(--bg-soft);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage-chip.is-active {
+      background-color: var(--green-primary);
+      color: #ffffff;
+      border-color: var(--green-primary);
+    }
+
+    .scrubber-box {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    input[type="range"].day-slider {
+      width: 100%;
+      accent-color: var(--green-primary);
+      cursor: pointer;
+      height: 22px;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .checklist li {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .checklist li::before {
+      content: "•";
+      color: var(--green-primary);
+      font-weight: 900;
+      position: absolute;
+      left: 4px;
+    }
+
+    .gantt-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      background-color: var(--bg-soft);
+    }
+
+    .gantt-table {
+      border-collapse: collapse;
+      min-width: 780px;
+      width: 100%;
+      font-size: 0.72rem;
+    }
+
+    .gantt-table th, .gantt-table td {
+      border: 1px solid var(--line-subtle);
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .gantt-table th {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .gantt-task-col {
+      position: sticky;
+      left: 0;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: left !important;
+      padding: 6px 8px !important;
+      min-width: 150px;
+      z-index: 2;
+    }
+
+    .gantt-cell {
+      cursor: pointer;
+      height: 24px;
+      transition: filter 0.12s ease;
+    }
+
+    .gantt-cell:hover {
+      filter: brightness(0.92);
+    }
+
+    .gantt-active {
+      background-color: #22c55e;
+    }
+
+    .gantt-peak {
+      background-color: #15803d;
+    }
+
+    .gantt-inspect {
+      margin-top: 10px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       6. MY PLOT CALCULATOR OUTPUT GRID
+       ========================================================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .metric-box {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       7. PESTS & DISEASES (4:3 FRAMES, REALISTIC SVG, ZOOM, FIELD PHOTO UPLOAD)
+       ========================================================================== */
+    .pest-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .pest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pest-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stage-compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .stage-compare {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stage-box {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .media-frame-4x3 {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 185px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-muted);
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .media-frame-4x3 svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .frame-zoom-tag {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+
+    .stage-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stage-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .action-callout {
+      margin-top: 10px;
+      background-color: var(--green-light);
+      color: var(--green-text);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .field-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .field-photo-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field-photo-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-photo-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 9px;
+      cursor: zoom-in;
+      background-color: var(--bg-muted);
+    }
+
+    .field-photo-caption {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field-photo-note {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. ALERTS, MESSAGES & ZOOM MODAL
+       ========================================================================== */
+    .alert-item {
+      border-radius: 14px;
+      padding: 11px 12px;
+      border: 1px solid var(--line-subtle);
+      background-color: var(--bg-soft);
+      margin-bottom: 9px;
+    }
+
+    .alert-item.is-env {
+      border-left: 4px solid #d97706;
+    }
+
+    .alert-item.is-man {
+      border-left: 4px solid #dc2626;
+    }
+
+    .alert-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .alert-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .msg-item {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .msg-body {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .status-toast {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green-primary);
+      min-height: 18px;
+    }
+
+    /* Zoom Modal */
+    .zoom-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .zoom-modal.is-open {
+      display: flex;
+    }
+
+    .zoom-dialog {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-card);
+      max-width: 540px;
+      width: 100%;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .zoom-body {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--bg-muted);
+      margin-bottom: 10px;
+    }
+
+    .zoom-body img, .zoom-body svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    @media print {
+      .top-bar, .section-tabs, .no-print, .zoom-modal {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appRoot">
+    <!-- Top Bar: Language (EN / हिन्दी) & Theme (Light / Dark) -->
+    <header class="top-bar">
+      <div class="brand-mini">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C9.5 3 8 4.8 8 6.8C5.2 7.2 3.5 9.8 3.5 13C3.5 17.6 7.2 21 12 21C16.8 21 20.5 17.6 20.5 13C20.5 9.8 18.8 7.2 16 6.8C16 4.8 14.5 3 12 3Z" fill="#dc2626"/>
+            <path d="M12 6.5L9.5 4.5M12 6.5L14.5 4.5M12 6.5V3.5" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-mini-title" data-i18n="appTitle">Tomato Crop Calender</div>
+          <div class="brand-mini-sub" data-i18n="appSubtitle">Dr. YSP UHF Nauni Guidance • Hill &amp; Mid-Hill</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button type="button" class="toggle-btn" id="langToggleBtn" aria-label="Toggle Language">
+          <span id="langToggleLabel">हिन्दी</span>
+        </button>
+        <button type="button" class="toggle-btn" id="themeToggleBtn" aria-label="Toggle Theme">
+          <span id="themeToggleLabel">🌙 Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Section Tabs -->
+    <nav class="section-tabs" aria-label="Sections">
+      <button type="button" class="nav-tab is-active" data-tab="dashboard" data-i18n="tabDashboard">Dashboard</button>
+      <button type="button" class="nav-tab" data-tab="crop-info" data-i18n="tabCropInfo">Crop Info</button>
+      <button type="button" class="nav-tab" data-tab="calendar" data-i18n="tabCalendar">Calendar</button>
+      <button type="button" class="nav-tab" data-tab="my-plot" data-i18n="tabMyPlot">My Plot</button>
+      <button type="button" class="nav-tab" data-tab="pests" data-i18n="tabPests">Pests &amp; Diseases</button>
+      <button type="button" class="nav-tab" data-tab="alerts" data-i18n="tabAlerts">Alerts</button>
+      <button type="button" class="nav-tab" data-tab="messages" data-i18n="tabMessages">Messages</button>
+    </nav>
+
+    <!-- ======================================================================
+         VIEW 1: DASHBOARD
+         ====================================================================== -->
+    <section class="view-panel is-active" id="view-dashboard">
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title" data-i18n="dashHeading">Dashboard</h1>
+          <div class="dash-greeting" id="greetingText">Namaste, Farmer</div>
+          <div class="dash-welcome" data-i18n="welcomeSub">Tomato Crop Calender • Hill Advisory</div>
+        </div>
+        <div class="emblem-badge" aria-label="HP Tomato Advisory">
+          <div class="emblem-code">HP • UHF</div>
+          <div class="emblem-sub" data-i18n="nauniBadge">Nauni Guide</div>
+        </div>
+      </div>
+
+      <!-- Dark Weather Hero Card + 13 HP Districts Selector & Search -->
+      <div class="weather-card">
+        <div class="weather-top">
+          <span class="weather-pill">
+            <span>📍</span>
+            <span id="weatherDistrictBadge">Hamirpur</span>
+          </span>
+          <span class="weather-date" id="weatherDateText">Tue, 1 Dec</span>
+        </div>
+
+        <div class="weather-main">
+          <div>
+            <div class="temp-readout">
+              <span id="weatherDayTemp">24</span><span class="temp-unit">°C</span>
+            </div>
+            <div class="weather-sub-meta" id="weatherDayNightMeta">Day 24°C / Night 11°C • Mid-Hill Zone</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="weather-pill" id="weatherSowWindowPill">Sow: Mid Jan – Feb</div>
+            <div class="weather-sub-meta" id="weatherHarvestWindowPill">Harvest: Jun – Jul</div>
+          </div>
+        </div>
+
+        <div class="weather-controls">
+          <select id="districtSelect" class="weather-select" aria-label="Select Himachal Pradesh District"></select>
+          <input id="districtSearchInput" type="search" class="weather-input" placeholder="Search district (e.g. Hamirpur, Solan)..." aria-label="Search district" />
+        </div>
+
+        <div class="weather-location-line">
+          <span id="weatherAgroNote">Hamirpur • Warm sunny days with cool nights ideal for spring-summer nursery.</span>
+          <span id="districtMatchCount" style="opacity:0.8;">13 HP Districts</span>
+        </div>
+      </div>
+
+      <!-- Himachal Tomato Farming Banner (No Polytunnel Card) -->
+      <div class="farming-banner">
+        <div>
+          <div class="banner-kicker" data-i18n="bannerKicker">Himachal Tomato Production</div>
+          <div class="banner-title" data-i18n="bannerTitle">Nursery, Staking &amp; Balanced Nutrition</div>
+          <p class="banner-desc" data-i18n="bannerDesc">Stage-wise field guidance tailored for Himachal hill &amp; mid-hill tomato growers.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="dashGoPlotBtn" data-i18n="planPlotShort">My Plot</button>
+      </div>
+
+      <!-- Attractive Realistic Tomato Farming Scene on Dashboard -->
+      <div class="dash-photo-card">
+        <div class="dash-photo-frame" id="dashFarmPhotoFrame" role="button" tabindex="0" aria-label="Inspect tomato farming scene">
+          <svg viewBox="0 0 640 400" role="img" aria-label="Farmers tending and harvesting ripe red tomatoes along staked rows in Himachal hills">
+            <defs>
+              <linearGradient id="hillSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="62%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#fef9c3"/>
+              </linearGradient>
+              <linearGradient id="farRidgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#689f78"/>
+                <stop offset="100%" stop-color="#477a58"/>
+              </linearGradient>
+              <linearGradient id="fieldSoilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#7c5334"/>
+                <stop offset="100%" stop-color="#583820"/>
+              </linearGradient>
+              <linearGradient id="canopyLushGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4ca635"/>
+                <stop offset="65%" stop-color="#2e7d22"/>
+                <stop offset="100%" stop-color="#1e5916"/>
+              </linearGradient>
+              <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                <stop offset="60%" stop-color="#fde047" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Sunlit Sky & Distant Himachal Ridges -->
+            <rect width="640" height="400" fill="url(#hillSkyGrad)"/>
+            <circle cx="525" cy="76" r="68" fill="url(#sunGlowGrad)"/>
+            <circle cx="525" cy="76" r="22" fill="#fef08a"/>
+
+            <path d="M0 175 Q130 112 275 156 T640 128 L640 230 L0 230 Z" fill="url(#farRidgeGrad)"/>
+            <path d="M0 202 Q180 158 360 194 T640 176 L640 250 L0 250 Z" fill="#3c6e4b"/>
+
+            <!-- Cultivated Terrace Rows -->
+            <path d="M0 228 L640 212 L640 400 L0 400 Z" fill="url(#fieldSoilGrad)"/>
+            <path d="M0 245 Q220 232 640 224" stroke="#966845" stroke-width="5" fill="none" opacity="0.55"/>
+            <path d="M0 282 Q260 264 640 254" stroke="#966845" stroke-width="6" fill="none" opacity="0.6"/>
+            <path d="M0 330 Q300 306 640 296" stroke="#a67550" stroke-width="7" fill="none" opacity="0.65"/>
+
+            <!-- Back Staked Tomato Row -->
+            <g stroke="#8d6748" stroke-width="3">
+              <line x1="90" y1="168" x2="90" y2="246"/>
+              <line x1="160" y1="162" x2="160" y2="242"/>
+              <line x1="230" y1="158" x2="230" y2="238"/>
+              <line x1="430" y1="152" x2="430" y2="232"/>
+              <line x1="505" y1="148" x2="505" y2="228"/>
+              <line x1="575" y1="144" x2="575" y2="224"/>
+            </g>
+            <path d="M45 232 Q95 168 155 224 Q205 166 265 220 Q395 212 440 156 Q495 212 545 152 Q595 208 640 162 L640 236 L45 236 Z" fill="#2f7a24"/>
+
+            <!-- Farmer 1 (Left-Center: Tending & Harvesting Ripe Tomatoes) -->
+            <g id="farmerLeft">
+              <!-- Legs & Boots -->
+              <path d="M254 274 L244 342 L230 342" stroke="#1e3a5f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M276 274 L288 342 L302 342" stroke="#1e3a5f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <rect x="222" y="338" width="18" height="9" rx="4" fill="#27272a"/>
+              <rect x="284" y="338" width="18" height="9" rx="4" fill="#27272a"/>
+              <!-- Shirt & Shoulder -->
+              <path d="M244 206 Q266 198 288 206 L292 276 L242 276 Z" fill="#0284c7" rx="8"/>
+              <!-- Head & Sun Hat -->
+              <circle cx="266" cy="184" r="13" fill="#e0a97d"/>
+              <circle cx="262" cy="183" r="1.6" fill="#1e293b"/>
+              <circle cx="270" cy="183" r="1.6" fill="#1e293b"/>
+              <path d="M262 189 Q266 192 270 189" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <ellipse cx="266" cy="173" rx="25" ry="6" fill="#eab308"/>
+              <path d="M248 173 Q266 156 284 173 Z" fill="#facc15"/>
+              <!-- Arm Reaching Toward Tomato Vine -->
+              <path d="M284 218 Q314 226 332 238" stroke="#0284c7" stroke-width="11" stroke-linecap="round" fill="none"/>
+              <circle cx="335" cy="240" r="6" fill="#e0a97d"/>
+              <!-- Arm Holding Harvest Basket -->
+              <path d="M248 220 Q230 245 236 268" stroke="#0284c7" stroke-width="11" stroke-linecap="round" fill="none"/>
+              <!-- Woven Harvest Basket Filled with Red Tomatoes -->
+              <path d="M214 268 L264 268 L255 298 L223 298 Z" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+              <circle cx="226" cy="265" r="7" fill="#dc2626"/>
+              <circle cx="238" cy="264" r="7.5" fill="#ef4444"/>
+              <circle cx="250" cy="265" r="7" fill="#b91c1c"/>
+            </g>
+
+            <!-- Farmer 2 (Right: Inspecting Lush Rows) -->
+            <g id="farmerRight">
+              <path d="M382 268 L374 332 L362 332" stroke="#334155" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path d="M402 268 L412 332 L424 332" stroke="#334155" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <rect x="354" y="328" width="16" height="8" rx="3.5" fill="#18181b"/>
+              <rect x="408" y="328" width="16" height="8" rx="3.5" fill="#18181b"/>
+              <path d="M374 204 Q392 197 410 204 L413 270 L372 270 Z" fill="#ea580c"/>
+              <circle cx="392" cy="183" r="12" fill="#d99b6c"/>
+              <ellipse cx="392" cy="173" rx="22" ry="5.5" fill="#f5f5f4"/>
+              <path d="M376 173 Q392 158 408 173 Z" fill="#e7e5e4"/>
+              <path d="M376 216 Q354 232 344 244" stroke="#ea580c" stroke-width="10" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Foreground Lush Staked Tomato Vines & Ripe Red Fruits -->
+            <g stroke="#78553a" stroke-width="4.5">
+              <line x1="68" y1="196" x2="68" y2="352"/>
+              <line x1="158" y1="190" x2="158" y2="352"/>
+              <line x1="472" y1="188" x2="472" y2="352"/>
+              <line x1="572" y1="184" x2="572" y2="352"/>
+            </g>
+
+            <path d="M12 346 Q46 210 105 232 Q142 196 198 242 Q212 288 182 346 Z" fill="url(#canopyLushGrad)"/>
+            <path d="M435 346 Q456 205 516 226 Q558 192 624 236 Q636 290 612 346 Z" fill="url(#canopyLushGrad)"/>
+
+            <!-- Ripe Red & Turning Tomatoes Hanging on Vines -->
+            <g>
+              <circle cx="84" cy="266" r="11" fill="#dc2626"/>
+              <ellipse cx="81" cy="263" rx="3.5" ry="2" fill="#fca5a5" opacity="0.65"/>
+              <circle cx="114" cy="284" r="12" fill="#ef4444"/>
+              <ellipse cx="111" cy="280" rx="3.5" ry="2" fill="#fca5a5" opacity="0.65"/>
+              <circle cx="144" cy="258" r="10.5" fill="#dc2626"/>
+              <circle cx="174" cy="288" r="11.5" fill="#b91c1c"/>
+
+              <circle cx="486" cy="258" r="11" fill="#ef4444"/>
+              <ellipse cx="483" cy="254" rx="3.5" ry="2" fill="#fca5a5" opacity="0.65"/>
+              <circle cx="518" cy="278" r="12" fill="#dc2626"/>
+              <ellipse cx="515" cy="274" rx="3.5" ry="2" fill="#fca5a5" opacity="0.65"/>
+              <circle cx="556" cy="264" r="11" fill="#dc2626"/>
+              <circle cx="588" cy="290" r="12" fill="#b91c1c"/>
+            </g>
+          </svg>
+          <span class="frame-zoom-tag" data-i18n="tapToZoomTag">Tap to Zoom</span>
+        </div>
+        <div class="dash-photo-footer">
+          <div>
+            <div class="dash-photo-caption" data-i18n="dashPhotoCaption">Himachal Tomato Field Care &amp; Staked Harvest</div>
+            <div class="dash-photo-sub" data-i18n="dashPhotoSub">Healthy vine training, fruit cluster inspection &amp; morning picking</div>
+          </div>
+          <span class="pill pill-green" data-i18n="fieldSceneBadge">Hill Field Scene</span>
+        </div>
+      </div>
+
+      <!-- Quick-Action Tiles -->
+      <div class="quick-grid">
+        <button type="button" class="quick-tile" data-jump-tab="crop-info">
+          <div class="tile-icon-box">🌱</div>
+          <span class="tile-label" data-i18n="tabCropInfo">Crop Info</span>
+        </button>
+        <button type="button" class="quick-tile" data-jump-tab="calendar">
+          <div class="tile-icon-box">📅</div>
+          <span class="tile-label" data-i18n="tabCalendar">Calendar</span>
+        </button>
+        <button type="button" class="quick-tile" data-jump-tab="my-plot">
+          <div class="tile-icon-box">📐</div>
+          <span class="tile-label" data-i18n="tabMyPlot">My Plot</span>
+        </button>
+        <button type="button" class="quick-tile" data-jump-tab="pests">
+          <div class="tile-icon-box">🐛</div>
+          <span class="tile-label" data-i18n="tabPests">Pests &amp; Diseases</span>
+        </button>
+        <button type="button" class="quick-tile" data-jump-tab="alerts">
+          <div class="tile-icon-box">⚠️</div>
+          <span class="tile-label" data-i18n="tabAlerts">Alerts</span>
+        </button>
+        <button type="button" class="quick-tile" data-jump-tab="messages">
+          <div class="tile-icon-box">✉️</div>
+          <span class="tile-label" data-i18n="tabMessages">Messages</span>
+        </button>
+      </div>
+
+      <!-- Quick Alerts Preview -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h2 class="section-heading" style="margin:0;" data-i18n="dashAlertsTitle">Active Field Alerts</h2>
+          <button type="button" class="btn btn-sm" data-jump-tab="alerts" data-i18n="viewAllBtn">All Alerts</button>
+        </div>
+        <div id="dashAlertsPreview"></div>
+      </div>
+
+      <!-- Clean Field Messages / Advisory Note Box on Dashboard -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h2 class="section-heading" style="margin:0;" data-i18n="dashMsgBoxTitle">Field Messages &amp; Advisory Note</h2>
+          <button type="button" class="btn btn-sm" data-jump-tab="messages" data-i18n="openInboxBtn">Open Inbox</button>
+        </div>
+        <p class="section-lead" data-i18n="dashMsgBoxLead">Record a quick field observation or advisory note for your plot.</p>
+        <div class="field-group" style="margin-bottom:8px;">
+          <textarea id="dashQuickNoteInput" class="textarea-control" placeholder="Write a field observation or spray reminder..."></textarea>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-primary btn-sm" id="dashSaveNoteBtn" data-i18n="saveNoteBtn">Save Field Note</button>
+        </div>
+        <div class="status-toast" id="dashNoteToast"></div>
+        <div id="dashRecentMessages" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: CROP INFO (5-STAGE TOUR + DAY 0–105 SCRUBBER)
+         ====================================================================== -->
+    <section class="view-panel" id="view-crop-info">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="tourHeading">5-Stage Tomato Growth Tour</h2>
+        <p class="section-lead" data-i18n="tourLead">Scrub across Days 0–105 or select a growth stage to inspect care tasks.</p>
+
+        <div class="stage-strip" id="stageChipsContainer"></div>
+
+        <div class="scrubber-box">
+          <div class="scrubber-top">
+            <span id="scrubberDayLabel">Day 0 • Nursery Sowing</span>
+            <span class="pill pill-green" id="scrubberStageBadge">Stage 1 / 5</span>
+          </div>
+          <input type="range" min="0" max="105" value="0" class="day-slider" id="dayScrubber" aria-label="Crop growth day scrubber" />
+        </div>
+
+        <div id="stageDetailCard"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: 12-MONTH / 24-COLUMN GANTT CALENDAR
+         ====================================================================== -->
+    <section class="view-panel" id="view-calendar">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="calHeading">12-Month Crop Calendar (24 Half-Month Windows)</h2>
+        <p class="section-lead" data-i18n="calLead">Tap any highlighted window cell to inspect operations for the selected district.</p>
+
+        <div class="gantt-scroll">
+          <table class="gantt-table" id="ganttTable"></table>
+        </div>
+
+        <div class="gantt-inspect" id="ganttInspectBox">
+          <strong data-i18n="calInspectPrompt">Tap a green cell above to view stage details.</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: MY PLOT CALCULATOR (BIGHA / KANAL + LOCALSTORAGE)
+         ====================================================================== -->
+    <section class="view-panel" id="view-my-plot">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="plotHeading">My Plot Plan &amp; Input Estimator</h2>
+        <p class="section-lead" data-i18n="plotLead">Estimate milestones and inputs in Bigha or Kanal for Himachal plots (saved automatically).</p>
+
+        <div class="field-group">
+          <label class="field-label" data-i18n="areaUnitLabel">Land Area Unit</label>
+          <div class="seg-group" role="group" aria-label="Area unit">
+            <button type="button" class="seg-btn is-active" id="unitBighaBtn" data-unit="bigha">Bigha</button>
+            <button type="button" class="seg-btn" id="unitKanalBtn" data-unit="kanal">Kanal</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="plotAreaInput" id="plotAreaLabel">Plot Size (Bigha)</label>
+          <input type="number" id="plotAreaInput" class="input-control" min="0.1" max="500" step="0.1" value="2" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="varietySelect" data-i18n="varietyLabel">Tomato Variety Type</label>
+          <select id="varietySelect" class="select-control">
+            <option value="hybrid">Hybrid (Himsona / Determinate-Semi-Indeterminate)</option>
+            <option value="op">Open-Pollinated (Solan Lalima)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sowingDateInput" data-i18n="sowingDateLabel">Nursery Sowing Date</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="date" id="sowingDateInput" class="input-control" style="flex:1 1 170px;" />
+            <button type="button" class="btn" id="useRecommendedDateBtn" data-i18n="useRecommendedBtn">Use Recommended</button>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="plotMetricsGrid"></div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" id="copyPlanBtn" data-i18n="copyPlanBtn">Copy Plan</button>
+          <button type="button" class="btn" id="printPlanBtn" data-i18n="printPdfBtn">Print / Save PDF</button>
+        </div>
+        <div class="status-toast" id="plotActionToast"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 5: PESTS & DISEASES (4:3 FRAMES, REALISTIC SVG, ZOOM, PHOTO UPLOAD)
+         ====================================================================== -->
+    <section class="view-panel" id="view-pests">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="pestsHeading">Pests &amp; Diseases Field Reference</h2>
+        <p class="section-lead" data-i18n="pestsLead">Compare Early Stage and End Result symptoms in 4:3 frames, tap to zoom, or upload your own field photo to compare.</p>
+
+        <!-- Field Photo Upload & Comparison Tool -->
+        <div class="scrubber-box" style="margin-bottom:0;">
+          <div class="field-label" data-i18n="uploadFieldPhotoLabel">Upload &amp; Compare Your Field Photo</div>
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="uploadTargetSelect" class="select-control" style="flex:1 1 180px;">
+                <option value="helicoverpa">Fruit Borer (Helicoverpa armigera)</option>
+                <option value="whitefly">Whitefly (Bemisia tabaci)</option>
+                <option value="late-blight">Late Blight</option>
+                <option value="buckeye-rot">Buckeye Rot</option>
+              </select>
+              <input type="text" id="uploadNoteInput" class="input-control" style="flex:1 1 160px;" placeholder="Optional note (e.g. lower cluster)..." />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" for="fieldPhotoFileInput" data-i18n="choosePhotoBtn">Choose Field Photo</label>
+              <input type="file" id="fieldPhotoFileInput" accept="image/*" style="display:none;" />
+              <span id="fieldPhotoStatus" style="font-size:0.76rem;color:var(--text-secondary);"></span>
+            </div>
+          </div>
+          <div class="field-photo-grid" id="userFieldPhotosList"></div>
+        </div>
+      </div>
+
+      <div id="pestCardsContainer"></div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 6: ALERTS (ENVIRONMENTAL & MAN-MADE)
+         ====================================================================== -->
+    <section class="view-panel" id="view-alerts">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="alertsHeading">Environmental &amp; Man-Made Field Alerts</h2>
+        <p class="section-lead" data-i18n="alertsLead">Timely weather and management precautions for Himachal tomato plots.</p>
+        <div id="alertsFullList"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 7: MESSAGES & FIELD ADVISORY INBOX
+         ====================================================================== -->
+    <section class="view-panel" id="view-messages">
+      <div class="card">
+        <h2 class="section-heading" data-i18n="messagesHeading">Field Messages &amp; Advisory Inbox</h2>
+        <p class="section-lead" data-i18n="messagesLead">View agronomic advisories and log your own field messages (saved locally).</p>
+
+        <div class="field-group">
+          <label class="field-label" for="inboxSenderInput" data-i18n="senderLabel">Sender / Plot Tag</label>
+          <input type="text" id="inboxSenderInput" class="input-control" placeholder="e.g., Hamirpur Plot #1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inboxMessageInput" data-i18n="messageInputLabel">New Message or Field Observation</label>
+          <textarea id="inboxMessageInput" class="textarea-control" placeholder="Type message or crop observation..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" id="sendMessageBtn" data-i18n="sendMessageBtn">Post Message</button>
+        <div class="status-toast" id="inboxToast"></div>
+
+        <div id="messagesFullList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tap-to-Zoom Modal -->
+  <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+    <div class="zoom-dialog">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <strong id="zoomModalTitle" style="font-size:0.95rem;">Symptom Inspection</strong>
+        <button type="button" class="btn btn-sm" id="closeZoomBtn">✕</button>
+      </div>
+      <div class="zoom-body" id="zoomModalBody"></div>
+      <p id="zoomModalDesc" style="margin:0;font-size:0.8rem;color:var(--text-secondary);"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         DATA: 13 HIMACHAL PRADESH DISTRICTS (DEFAULT: HAMIRPUR 24°C / 11°C)
+         ====================================================================== */
+      var HP_DISTRICTS = [
+        {
+          id: "hamirpur",
+          name: { en: "Hamirpur", hi: "हमीरपुर" },
+          zone: { en: "Mid-Hill Sub-Humid", hi: "मध्य पहाड़ी उप-आर्द्र" },
+          dayTemp: 24,
+          nightTemp: 11,
+          sowWindow: { en: "Mid Jan – Feb", hi: "मध्य जन – फर" },
+          harvestWindow: { en: "Jun – Jul", hi: "जून – जुलाई" },
+          sowMonthIdx: 1,
+          note: { en: "Warm sunny days with cool nights support healthy nursery and early transplanting.", hi: "धूप वाले दिन और ठंडी रातें नर्सरी व शुरुआती रोपाई के लिए अनुकूल हैं।" }
+        },
+        {
+          id: "solan",
+          name: { en: "Solan", hi: "सोलन" },
+          zone: { en: "Mid-Hill Tomato Belt", hi: "मध्य पहाड़ी टमाटर क्षेत्र" },
+          dayTemp: 21,
+          nightTemp: 10,
+          sowWindow: { en: "Feb – Mar", hi: "फर – मार्च" },
+          harvestWindow: { en: "Jul – Sep", hi: "जुलाई – सितंबर" },
+          sowMonthIdx: 2,
+          note: { en: "Key off-season tomato belt; maintain staking and blight vigilance during monsoon.", hi: "प्रमुख बेमौसमी टमाटर क्षेत्र; मानसून में सहारा व झुलसा निगरानी रखें।" }
+        },
+        {
+          id: "palampur",
+          name: { en: "Palampur", hi: "पालमपुर" },
+          zone: { en: "Kangra Mid-Hill", hi: "कांगड़ा मध्य पहाड़ी" },
+          dayTemp: 20,
+          nightTemp: 9,
+          sowWindow: { en: "Feb – Mar", hi: "फर – मार्च" },
+          harvestWindow: { en: "Jul – Sep", hi: "जुलाई – सितंबर" },
+          sowMonthIdx: 2,
+          note: { en: "Moderate temperatures and higher rainfall call for raised beds and good drainage.", hi: "संतुलित तापमान व अच्छी वर्षा के कारण ऊंची मेड़ व जल निकासी आवश्यक है।" }
+        },
+        {
+          id: "shimla",
+          name: { en: "Shimla", hi: "शिमला" },
+          zone: { en: "High-Hill Temperate", hi: "उच्च पहाड़ी शीतोष्ण" },
+          dayTemp: 16,
+          nightTemp: 6,
+          sowWindow: { en: "Mar – Apr", hi: "मार्च – अप्रैल" },
+          harvestWindow: { en: "Aug – Oct", hi: "अगस्त – अक्तूबर" },
+          sowMonthIdx: 3,
+          note: { en: "Cooler hill nights favor late summer/autumn harvest; protect young seedlings from chill.", hi: "ठंडी रातें देर गर्मी/शरद फसल के लिए अच्छी हैं; पौध को ठंड से बचाएं।" }
+        },
+        {
+          id: "mandi",
+          name: { en: "Mandi", hi: "मंडी" },
+          zone: { en: "Valley & Mid-Hill", hi: "घाटी व मध्य पहाड़ी" },
+          dayTemp: 23,
+          nightTemp: 10,
+          sowWindow: { en: "Jan – Feb", hi: "जन – फर" },
+          harvestWindow: { en: "Jun – Aug", hi: "जून – अगस्त" },
+          sowMonthIdx: 1,
+          note: { en: "Valley pockets warm earlier; schedule balanced fertigation and fruit borer traps.", hi: "घाटी क्षेत्र जल्दी गर्म होते हैं; संतुलित पोषण व फल छेदक ट्रैप रखें।" }
+        },
+        {
+          id: "kullu",
+          name: { en: "Kullu", hi: "कुल्लू" },
+          zone: { en: "Mountain Valley", hi: "पर्वतीय घाटी" },
+          dayTemp: 18,
+          nightTemp: 7,
+          sowWindow: { en: "Mar – Apr", hi: "मार्च – अप्रैल" },
+          harvestWindow: { en: "Aug – Sep", hi: "अगस्त – सितंबर" },
+          sowMonthIdx: 3,
+          note: { en: "Cool valley conditions suit summer-monsoon harvest with proper trellis support.", hi: "ठंडी घाटी परिस्थितियों में सहारे के साथ ग्रीष्म-मानसून तुड़ाई उपयुक्त है।" }
+        },
+        {
+          id: "kangra",
+          name: { en: "Kangra", hi: "कांगड़ा" },
+          zone: { en: "Sub-Tropical to Mid-Hill", hi: "उप-उष्णकटिबंधीय व मध्य पहाड़ी" },
+          dayTemp: 25,
+          nightTemp: 12,
+          sowWindow: { en: "Jan – Feb", hi: "जन – फर" },
+          harvestWindow: { en: "May – Jul", hi: "मई – जुलाई" },
+          sowMonthIdx: 1,
+          note: { en: "Early warmth speeds seedling growth; monitor whitefly and soil moisture.", hi: "शुरुआती गर्माहट से पौध तेजी से बढ़ती है; सफेद मक्खी व नमी देखें।" }
+        },
+        {
+          id: "una",
+          name: { en: "Una", hi: "ऊना" },
+          zone: { en: "Shiwalik Foothills", hi: "शिवालिक तलहटी" },
+          dayTemp: 26,
+          nightTemp: 12,
+          sowWindow: { en: "Dec – Jan", hi: "दिस – जन" },
+          harvestWindow: { en: "May – Jun", hi: "मई – जून" },
+          sowMonthIdx: 0,
+          note: { en: "Foothill warmth allows early crop cycle; irrigate regularly during dry afternoons.", hi: "तलहटी की गर्माहट से जल्दी फसल तैयार होती है; दोपहर में नमी बनाए रखें।" }
+        },
+        {
+          id: "bilaspur",
+          name: { en: "Bilaspur", hi: "बिलासपुर" },
+          zone: { en: "Warm Mid-Hill Valley", hi: "गर्म मध्य पहाड़ी घाटी" },
+          dayTemp: 25,
+          nightTemp: 11,
+          sowWindow: { en: "Jan – Feb", hi: "जन – फर" },
+          harvestWindow: { en: "May – Jul", hi: "मई – जुलाई" },
+          sowMonthIdx: 1,
+          note: { en: "Mild winter-spring transition supports early transplanting with mulching.", hi: "सौम्य मौसम में मल्चिंग के साथ समय पर रोपाई लाभकारी रहती है।" }
+        },
+        {
+          id: "sirmaur",
+          name: { en: "Sirmaur", hi: "सिरमौर" },
+          zone: { en: "Mid & High Hill", hi: "मध्य व उच्च पहाड़ी" },
+          dayTemp: 22,
+          nightTemp: 10,
+          sowWindow: { en: "Feb – Mar", hi: "फर – मार्च" },
+          harvestWindow: { en: "Jul – Sep", hi: "जुलाई – सितंबर" },
+          sowMonthIdx: 2,
+          note: { en: "Diverse elevation pockets allow staggered sowing and steady hill market supply.", hi: "विभिन्न ऊंचाइयों के कारण चरणबद्ध बुवाई व नियमित आपूर्ति संभव है।" }
+        },
+        {
+          id: "chamba",
+          name: { en: "Chamba", hi: "चंबा" },
+          zone: { en: "Hill & Mountain", hi: "पहाड़ी व पर्वतीय" },
+          dayTemp: 17,
+          nightTemp: 7,
+          sowWindow: { en: "Mar – Apr", hi: "मार्च – अप्रैल" },
+          harvestWindow: { en: "Aug – Sep", hi: "अगस्त – सितंबर" },
+          sowMonthIdx: 3,
+          note: { en: "Cooler mountain air favors sturdy vegetative growth before fruiting.", hi: "ठंडी पर्वतीय हवा में फल आने से पहले मजबूत बेल बनती है।" }
+        },
+        {
+          id: "kinnaur",
+          name: { en: "Kinnaur", hi: "किन्नौर" },
+          zone: { en: "Dry Temperate High-Hill", hi: "शुष्क शीतोष्ण उच्च पहाड़ी" },
+          dayTemp: 15,
+          nightTemp: 4,
+          sowWindow: { en: "Apr", hi: "अप्रैल" },
+          harvestWindow: { en: "Aug – Oct", hi: "अगस्त – अक्तूबर" },
+          sowMonthIdx: 3,
+          note: { en: "Short cool season; select adapted varieties and protect against cold night winds.", hi: "छोटा ठंडा मौसम; उपयुक्त किस्म चुनें व ठंडी हवा से बचाव करें।" }
+        },
+        {
+          id: "lahaul-spiti",
+          name: { en: "Lahaul & Spiti", hi: "लाहौल व स्पीति" },
+          zone: { en: "High-Altitude Cold Zone", hi: "उच्च तुंगता शीत क्षेत्र" },
+          dayTemp: 13,
+          nightTemp: 2,
+          sowWindow: { en: "Apr – May", hi: "अप्रैल – मई" },
+          harvestWindow: { en: "Sep – Oct", hi: "सितंबर – अक्तूबर" },
+          sowMonthIdx: 4,
+          note: { en: "High-altitude short summer window; use sheltered warm micro-sites for raising seedlings.", hi: "उच्च ऊंचाई व छोटा ग्रीष्म काल; पौध के लिए सुरक्षित धूप वाले स्थान चुनें।" }
+        }
+      ];
+
+      /* ======================================================================
+         DATA: 5 GROWTH STAGES (DAYS 0–105)
+         ====================================================================== */
+      var GROWTH_STAGES = [
+        {
+          id: 1,
+          dayRange: [0, 25],
+          keyDay: 0,
+          title: { en: "Nursery Raising", hi: "नर्सरी तैयार करना" },
+          daysLabel: { en: "Days 0–25", hi: "दिन 0–25" },
+          summary: {
+            en: "Sow treated seeds on raised well-drained nursery beds enriched with well-decomposed FYM.",
+            hi: "अच्छी सड़ी गोबर की खाद मिली ऊंची जल-निकासी वाली क्यारियों में बीज बोएं।"
+          },
+          tasks: {
+            en: [
+              "Prepare 10–15 cm raised beds with fine tilth and FYM.",
+              "Keep light uniform moisture using a fine rose can.",
+              "Thin overcrowded seedlings and harden off 4–5 days before transplanting."
+            ],
+            hi: [
+              "गोबर खाद मिलाकर 10–15 सेमी ऊंची भुरभुरी नर्सरी क्यारी बनाएं।",
+              "हल्के फव्वारे से समान नमी बनाए रखें।",
+              "रोपाई से 4–5 दिन पहले पौध को सख्त (हार्डन) करें।"
+            ]
+          }
+        },
+        {
+          id: 2,
+          dayRange: [26, 40],
+          keyDay: 28,
+          title: { en: "Transplanting & Root Establishment", hi: "रोपाई व जड़ जमाव" },
+          daysLabel: { en: "Days 26–40", hi: "दिन 26–40" },
+          summary: {
+            en: "Transplant healthy 4-week seedlings in cool morning or late afternoon hours with basal nutrition.",
+            hi: "सुबह या शाम की ठंडक में 4 सप्ताह पुरानी स्वस्थ पौध की रोपाई व आधार खाद दें।"
+          },
+          tasks: {
+            en: [
+              "Transplant on ridges/furrows with proper spacing and immediate light irrigation.",
+              "Apply recommended basal FYM, NPK, and soil health care per Dr. YSP UHF Nauni.",
+              "Gap-fill weak or missing plants within 7–10 days."
+            ],
+            hi: [
+              "उचित दूरी पर रोपाई करें और तुरंत हल्की सिंचाई दें।",
+              "डॉ. वाई.एस.पी. यूएचएफ नौणी के अनुसार गोबर खाद व एनपीके दें।",
+              "7–10 दिन के भीतर कमजोर या छूटे पौधों की जगह नई पौध लगाएं।"
+            ]
+          }
+        },
+        {
+          id: 3,
+          dayRange: [41, 60],
+          keyDay: 48,
+          title: { en: "Vegetative Growth & Staking", hi: "वानस्पतिक बढ़वार व सहारा" },
+          daysLabel: { en: "Days 41–60", hi: "दिन 41–60" },
+          summary: {
+            en: "Build strong vine canopy, tie plants to stakes/trellises, and keep lower fruits off soil splash.",
+            hi: "मजबूत बेल बनाएं, पौधों को सहारे से बांधें और निचले फलों को मिट्टी से दूर रखें।"
+          },
+          tasks: {
+            en: [
+              "Stake or trellis vines early to prevent lodging and improve air circulation.",
+              "Weed gently and apply top-dress nitrogen in split dose.",
+              "Scout lower leaves for whitefly and early leaf spots."
+            ],
+            hi: [
+              "बेल गिरने से बचाने व हवा के संचार के लिए सहारा बांधें।",
+              "हल्की निराई-गुड़ाई करें और विभाजित नत्रजन दें।",
+              "निचली पत्तियों पर सफेद मक्खी व धब्बों की जांच करें।"
+            ]
+          }
+        },
+        {
+          id: 4,
+          dayRange: [61, 82],
+          keyDay: 70,
+          title: { en: "Flowering, Fruit Set & Calcium Care", hi: "फूल आना, फल बनना व कैल्शियम देखभाल" },
+          daysLabel: { en: "Days 61–82", hi: "दिन 61–82" },
+          summary: {
+            en: "Maintain steady moisture during blossom and early fruit swell; support fruit firmness with calcium.",
+            hi: "फूल व फल बनते समय समान नमी रखें और फल मजबूती के लिए कैल्शियम प्रबंधन करें।"
+          },
+          tasks: {
+            en: [
+              "Avoid wide soil moisture swings during flowering and fruit set.",
+              "Apply calcium foliar/root support as advised for developing fruits.",
+              "Install pheromone traps and monitor green fruits for borer entry holes."
+            ],
+            hi: [
+              "फूल व फल बनते समय मिट्टी की नमी में अचानक उतार-चढ़ाव न होने दें।",
+              "विकसित होते फलों के लिए अनुशंसित कैल्शियम पोषण दें।",
+              "फेरोमोन ट्रैप लगाएं और हरे फलों में सुंडी के छेद जांचें।"
+            ]
+          }
+        },
+        {
+          id: 5,
+          dayRange: [83, 105],
+          keyDay: 95,
+          title: { en: "Maturity & Staggered Harvesting", hi: "पकाव व चरणबद्ध तुड़ाई" },
+          daysLabel: { en: "Days 83–105", hi: "दिन 83–105" },
+          summary: {
+            en: "Harvest at breaker/turning to red-ripe stage per market distance and keep field hygiene active.",
+            hi: "मंडी दूरी के अनुसार सही पकाव अवस्था में तुड़ाई करें और खेत की स्वच्छता बनाए रखें।"
+          },
+          tasks: {
+            en: [
+              "Pick fruits gently in cool morning hours without bruising shoulders.",
+              "Sort and crate in ventilated containers for hill transport.",
+              "Remove fallen or rotted fruits from the plot to cut disease carryover."
+            ],
+            hi: [
+              "सुबह ठंडक में बिना दबाए सावधानी से फलों की तुड़ाई करें।",
+              "हवादार क्रेट में छंटाई व पैकिंग करें।",
+              "रोग फैलाव रोकने के लिए गिरे या सड़े फल खेत से हटाएं।"
+            ]
+          }
+        }
+      ];
+
+      /* ======================================================================
+         DATA: 12-MONTH / 24 HALF-MONTH GANTT ROWS
+         ====================================================================== */
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var GANTT_ROWS = [
+        {
+          id: "nursery",
+          label: { en: "Nursery & Sowing", hi: "नर्सरी व बुवाई" },
+          cells: [1,1, 2,2, 1,1, 1,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,1, 1,1],
+          note: { en: "Nursery beds prepared and sown across lower to high hill windows.", hi: "निचली से ऊंची पहाड़ी के अनुसार नर्सरी क्यारियां व बुवाई।" }
+        },
+        {
+          id: "transplant",
+          label: { en: "Transplanting", hi: "रोपाई" },
+          cells: [0,0, 1,2, 2,2, 1,1, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0],
+          note: { en: "Transplanting seedlings with basal FYM & NPK and light irrigation.", hi: "आधार खाद व एनपीके के साथ पौध रोपाई व हल्की सिंचाई।" }
+        },
+        {
+          id: "staking",
+          label: { en: "Staking & Nutrition", hi: "सहारा व पोषण" },
+          cells: [0,0, 0,1, 1,2, 2,2, 1,1, 1,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0],
+          note: { en: "Trellising, weeding, split top-dressing, and calcium care.", hi: "सहारा बांधना, निराई, विभाजित खाद व कैल्शियम प्रबंधन।" }
+        },
+        {
+          id: "pestwatch",
+          label: { en: "Pest & Blight Watch", hi: "कीट व झुलसा निगरानी" },
+          cells: [0,0, 0,1, 1,1, 2,2, 2,2, 2,2, 1,1, 1,0, 0,0, 0,0, 0,0, 0,0],
+          note: { en: "Monitor fruit borer, whitefly, late blight, and soil-splash rot.", hi: "फल छेदक, सफेद मक्खी, पछेती झुलसा व फल सड़न की निगरानी।" }
+        },
+        {
+          id: "harvest",
+          label: { en: "Harvesting", hi: "तुड़ाई" },
+          cells: [0,0, 0,0, 0,0, 1,1, 2,2, 2,2, 2,1, 1,1, 1,0, 0,0, 0,0, 0,0],
+          note: { en: "Staggered morning picking and ventilated crate dispatch.", hi: "सुबह के समय चरणबद्ध तुड़ाई व क्रेट पैकिंग।" }
+        }
+      ];
+
+      /* ======================================================================
+         DATA: PESTS & DISEASES (REALISTIC BOTANICAL/ENTOMOLOGICAL SVG)
+         ====================================================================== */
+      var PEST_ITEMS = [
+        {
+          id: "helicoverpa",
+          name: { en: "Fruit Borer (Helicoverpa armigera)", hi: "फल छेदक सुंडी (Helicoverpa armigera)" },
+          badge: { en: "Pest • Larva", hi: "कीट • सुंडी" },
+          earlyTitle: { en: "Early Stage: Boring Into Green Fruit", hi: "प्रारंभिक अवस्था: हरे फल में प्रवेश" },
+          earlyDesc: {
+            en: "Caterpillar chews a clean circular bore hole into green tomato near the calyx or shoulder.",
+            hi: "सुंडी हरे टमाटर के ऊपरी हिस्से या कंधे के पास गोल छेद कर अंदर घुसती है।"
+          },
+          endTitle: { en: "End Result: Hollowed Pulp & Fruit Drop", hi: "अंतिम परिणाम: खोखला गूदा व फल झड़ना" },
+          endDesc: {
+            en: "Internal seed cavity is fed out, dark frass collects around the hole, and fruit rots or drops.",
+            hi: "अंदर का गूदा खा लिया जाता है, छेद के पास मल दिखता है और फल सड़कर गिर जाता है।"
+          },
+          action: {
+            en: "Deploy pheromone traps, collect and destroy bored fruits, and spray HaNPV or approved control per Dr. YSP UHF Nauni.",
+            hi: "फेरोमोन ट्रैप लगाएं, छेद वाले फल नष्ट करें और नौणी सलाह के अनुसार HaNPV या अनुमोदित छिड़काव करें।"
+          }
+        },
+        {
+          id: "whitefly",
+          name: { en: "Whitefly (Bemisia tabaci)", hi: "सफेद मक्खी (Bemisia tabaci)" },
+          badge: { en: "Pest • Sap & Virus Vector", hi: "कीट • रस चूसक व विषाणु वाहक" },
+          earlyTitle: { en: "Early Stage: Adults Along Lower Leaf Veins", hi: "प्रारंभिक अवस्था: पत्ती की नसों पर कीट" },
+          earlyDesc: {
+            en: "Small white-winged adults cluster along underside veins and drain sap during warm dry weather.",
+            hi: "गर्म-शुष्क मौसम में पत्ती की निचली नसों के पास छोटे सफेद कीट रस चूसते हैं।"
+          },
+          endTitle: { en: "End Result: Leaf Curl, Sooty Mold & Stunted Growth", hi: "अंतिम परिणाम: पत्ती मरोड़ व कालिख फफूंद" },
+          endDesc: {
+            en: "Foliage curls or turns pale, honeydew supports dark sooty mold, and fruit set declines.",
+            hi: "पत्तियां मुड़ती या पीली पड़ती हैं, चिपचिपे स्राव पर काली फफूंद जम जाती है और फल कम बनते हैं।"
+          },
+          action: {
+            en: "Place yellow sticky traps, clear surrounding weeds, and apply neem or recommended control as advised.",
+            hi: "पीले चिपचिपे ट्रैप लगाएं, आसपास के खरपतवार हटाएं और अनुशंसित नीम/नियंत्रण उपाय करें।"
+          }
+        },
+        {
+          id: "late-blight",
+          name: { en: "Late Blight (Phytophthora infestans)", hi: "पछेती झुलसा (Phytophthora infestans)" },
+          badge: { en: "Disease • Cool Humid Blight", hi: "रोग • नमी व ठंड जनित झुलसा" },
+          earlyTitle: { en: "Early Stage: Water-Soaked Leaf Blotches", hi: "प्रारंभिक अवस्था: पानी सोखे धब्बे" },
+          earlyDesc: {
+            en: "Irregular dark water-soaked patches appear on leaf tips and margins during cool misty hill weather.",
+            hi: "ठंडी व कोहरे वाली पहाड़ी नमी में पत्ती के किनारों पर पानी सोखे गहरे धब्बे बनते हैं।"
+          },
+          endTitle: { en: "End Result: Rapid Vine Collapse & Firm Brown Rot", hi: "अंतिम परिणाम: बेल का झुलसना व भूरा सड़न" },
+          endDesc: {
+            en: "Lesions expand rapidly across leaves, petioles, and firm greasy brown fruit patches.",
+            hi: "धब्बे तेजी से पत्तियों, डंठलों और हरे-पके फलों पर कड़े भूरे सड़न के रूप में फैलते हैं।"
+          },
+          action: {
+            en: "Avoid late-day overhead watering, keep rows well spaced, and apply recommended protectant/systemic fungicide early.",
+            hi: "शाम को ऊपर से सिंचाई न करें, हवा का प्रवाह रखें और समय रहते अनुमोदित फफूंदनाशी का छिड़काव करें।"
+          }
+        },
+        {
+          id: "buckeye-rot",
+          name: { en: "Buckeye Rot", hi: "बकआई रॉट (Buckeye Rot)" },
+          badge: { en: "Disease • Soil-Splash Rot", hi: "रोग • मिट्टी छींटे से फल सड़न" },
+          earlyTitle: { en: "Early Stage: Soil Splash on Lower Fruits", hi: "प्रारंभिक अवस्था: निचले फलों पर मिट्टी छींटे" },
+          earlyDesc: {
+            en: "Rain splash or soil contact on low-hanging green fruits starts a dull brown spot while foliage stays green.",
+            hi: "बारिश के छींटों या मिट्टी से छूने पर निचले फलों पर भूरा धब्बा बनता है जबकि पत्तियां हरी रह सकती हैं।"
+          },
+          endTitle: { en: "End Result: Concentric Brown Rings on Fruit", hi: "अंतिम परिणाम: फल पर गोल भूरे छल्ले" },
+          endDesc: {
+            en: "Distinct target-like dark and light brown concentric bands spread over the fruit surface.",
+            hi: "फल पर स्पष्ट हल्के व गहरे भूरे रंग के गोल छल्ले (बकआई पैटर्न) फैल जाते हैं।"
+          },
+          action: {
+            en: "Stake plants upright, prevent soil splash with ridge/mulch care, remove infected fruits, and use recommended spray.",
+            hi: "पौधों को सहारे से ऊपर रखें, मिट्टी के छींटे रोकें, संक्रमित फल हटाएं और अनुमोदित छिड़काव करें।"
+          }
+        }
+      ];
+
+      /* ======================================================================
+         DATA: ENVIRONMENTAL & MAN-MADE ALERTS
+         ====================================================================== */
+      var ALERTS_DATA = [
+        {
+          kind: "env",
+          badge: { en: "Environmental", hi: "पर्यावरणीय" },
+          title: { en: "Humidity & Mist Spike — Blight Vigilance", hi: "नमी व कोहरा बढ़ने पर झुलसा सतर्कता" },
+          body: { en: "Prolonged leaf wetness in hill pockets increases late blight and fruit rot risk. Inspect lower canopy morning and evening.", hi: "पहाड़ी क्षेत्रों में लंबी नमी से झुलसा व फल सड़न का खतरा बढ़ता है; सुबह-शाम फसल जांचें।" }
+        },
+        {
+          kind: "env",
+          badge: { en: "Environmental", hi: "पर्यावरणीय" },
+          title: { en: "Warm Dry Spells — Moisture & Whitefly", hi: "गर्म व शुष्क दिनों में नमी व सफेद मक्खी" },
+          body: { en: "Warm dry afternoons can accelerate sap-sucking pests and blossom moisture stress. Keep soil moisture steady.", hi: "गर्म-शुष्क दोपहर में रस चूसक कीट व फूल झड़ने की समस्या से बचने के लिए समान नमी रखें।" }
+        },
+        {
+          kind: "man",
+          badge: { en: "Man-Made", hi: "प्रबंधन जनित" },
+          title: { en: "Avoid Late Overhead Irrigation & Excess Nitrogen", hi: "देर शाम ऊपर से सिंचाई व अधिक नत्रजन से बचें" },
+          body: { en: "Evening foliage wetting and excessive nitrogen promote tender growth and disease pressure. Irrigate in morning/early day.", hi: "देर शाम पत्ती भीगने व अधिक नत्रजन से रोग बढ़ते हैं; सुबह या दिन के शुरुआती समय सिंचाई करें।" }
+        },
+        {
+          kind: "man",
+          badge: { en: "Man-Made", hi: "प्रबंधन जनित" },
+          title: { en: "Sanitize Infected Fruits & Unlabeled Sprays", hi: "सड़े फल हटाएं व बिना सलाह मिश्रित स्प्रे न करें" },
+          body: { en: "Remove fallen or bored fruits from rows and follow Dr. YSP UHF Nauni dosage and pre-harvest intervals.", hi: "गिरे या छेद वाले फल खेत से हटाएं और डॉ. वाई.एस.पी. यूएचएफ नौणी की मात्रा व तुड़ाई अंतराल मानें।" }
+        }
+      ];
+
+      /* ======================================================================
+         TRANSLATIONS (EN / हिन्दी)
+         ====================================================================== */
+      var I18N = {
+        en: {
+          appTitle: "Tomato Crop Calender",
+          appSubtitle: "Dr. YSP UHF Nauni Guidance • Hill & Mid-Hill",
+          tabDashboard: "Dashboard",
+          tabCropInfo: "Crop Info",
+          tabCalendar: "Calendar",
+          tabMyPlot: "My Plot",
+          tabPests: "Pests & Diseases",
+          tabAlerts: "Alerts",
+          tabMessages: "Messages",
+          dashHeading: "Dashboard",
+          welcomeSub: "Tomato Crop Calender • Hill Advisory",
+          nauniBadge: "Nauni Guide",
+          bannerKicker: "Himachal Tomato Production",
+          bannerTitle: "Nursery, Staking & Balanced Nutrition",
+          bannerDesc: "Stage-wise field guidance tailored for Himachal hill & mid-hill tomato growers.",
+          planPlotShort: "My Plot",
+          dashAlertsTitle: "Active Field Alerts",
+          viewAllBtn: "All Alerts",
+          dashMsgBoxTitle: "Field Messages & Advisory Note",
+          openInboxBtn: "Open Inbox",
+          dashMsgBoxLead: "Record a quick field observation or advisory note for your plot.",
+          saveNoteBtn: "Save Field Note",
+          tourHeading: "5-Stage Tomato Growth Tour",
+          tourLead: "Scrub across Days 0–105 or select a growth stage to inspect care tasks.",
+          calHeading: "12-Month Crop Calendar (24 Half-Month Windows)",
+          calLead: "Tap any highlighted window cell to inspect operations for the selected district.",
+          calInspectPrompt: "Tap a green cell above to view stage details.",
+          plotHeading: "My Plot Plan & Input Estimator",
+          plotLead: "Estimate milestones and inputs in Bigha or Kanal for Himachal plots (saved automatically).",
+          areaUnitLabel: "Land Area Unit",
+          varietyLabel: "Tomato Variety Type",
+          sowingDateLabel: "Nursery Sowing Date",
+          useRecommendedBtn: "Use Recommended",
+          copyPlanBtn: "Copy Plan",
+          printPdfBtn: "Print / Save PDF",
+          tapToZoomTag: "Tap to Zoom",
+          dashPhotoCaption: "Himachal Tomato Field Care & Staked Harvest",
+          dashPhotoSub: "Healthy vine training, fruit cluster inspection & morning picking",
+          fieldSceneBadge: "Hill Field Scene",
+          pestsHeading: "Pests & Diseases Field Reference",
+          pestsLead: "Compare Early Stage and End Result symptoms in 4:3 frames, tap to zoom, or upload your own field photo to compare.",
+          uploadFieldPhotoLabel: "Upload & Compare Your Field Photo",
+          choosePhotoBtn: "Choose Field Photo",
+          alertsHeading: "Environmental & Man-Made Field Alerts",
+          alertsLead: "Timely weather and management precautions for Himachal tomato plots.",
+          messagesHeading: "Field Messages & Advisory Inbox",
+          messagesLead: "View agronomic advisories and log your own field messages (saved locally).",
+          senderLabel: "Sender / Plot Tag",
+          messageInputLabel: "New Message or Field Observation",
+          sendMessageBtn: "Post Message"
+        },
+        hi: {
+          appTitle: "टमाटर फसल कैलेंडर",
+          appSubtitle: "डॉ. वाई.एस.पी. यूएचएफ नौणी मार्गदर्शन • पहाड़ी व मध्य पहाड़ी",
+          tabDashboard: "डैशबोर्ड",
+          tabCropInfo: "फसल जानकारी",
+          tabCalendar: "कैलेंडर",
+          tabMyPlot: "मेरा प्लॉट",
+          tabPests: "कीट व रोग",
+          tabAlerts: "चेतावनी",
+          tabMessages: "संदेश",
+          dashHeading: "डैशबोर्ड",
+          welcomeSub: "टमाटर फसल कैलेंडर • कृषि सलाह",
+          nauniBadge: "नौणी गाइड",
+          bannerKicker: "हिमाचल टमाटर उत्पादन",
+          bannerTitle: "नर्सरी, सहारा व संतुलित पोषण",
+          bannerDesc: "हिमाचल की पहाड़ी व मध्य पहाड़ी खेती के लिए चरणबद्ध मार्गदर्शन।",
+          planPlotShort: "मेरा प्लॉट",
+          dashAlertsTitle: "सक्रिय क्षेत्रीय चेतावनियां",
+          viewAllBtn: "सभी देखें",
+          dashMsgBoxTitle: "क्षेत्रीय संदेश व सलाह नोट",
+          openInboxBtn: "इनबॉक्स खोलें",
+          dashMsgBoxLead: "अपने प्लॉट के लिए तुरंत खेत का नोट या सलाह दर्ज करें।",
+          saveNoteBtn: "नोट सहेजें",
+          tourHeading: "5-चरणीय टमाटर बढ़वार टूर",
+          tourLead: "दिन 0–105 स्लाइड करें या किसी चरण को चुनकर कार्य देखें।",
+          calHeading: "12-माह फसल कैलेंडर (24 अर्ध-मासिक खंड)",
+          calLead: "चुने हुए जिले के अनुसार किसी हरे खंड को छूकर विवरण देखें।",
+          calInspectPrompt: "विवरण देखने के लिए ऊपर किसी हरे खंड को छूएं।",
+          plotHeading: "मेरा प्लॉट योजना व सामग्री अनुमान",
+          plotLead: "हिमाचल के प्लॉट के लिए बीघा या कनाल में समय व सामग्री अनुमान (स्वतः सुरक्षित)।",
+          areaUnitLabel: "भूमि क्षेत्र इकाई",
+          varietyLabel: "टमाटर किस्म प्रकार",
+          sowingDateLabel: "नर्सरी बुवाई तिथि",
+          useRecommendedBtn: "अनुशंसित तिथि लें",
+          copyPlanBtn: "योजना कॉपी करें",
+          printPdfBtn: "प्रिंट / PDF सहेजें",
+          tapToZoomTag: "ज़ूम करें",
+          dashPhotoCaption: "हिमाचल टमाटर खेत की देखभाल व सहारा सहित तुड़ाई",
+          dashPhotoSub: "स्वस्थ बेल प्रबंधन, फल गुच्छा जांच व सुबह की तुड़ाई",
+          fieldSceneBadge: "पहाड़ी खेत दृश्य",
+          pestsHeading: "कीट व रोग क्षेत्रीय संदर्भ",
+          pestsLead: "4:3 फ्रेम में प्रारंभिक व अंतिम लक्षण देखें, ज़ूम करें या अपनी खेत की फोटो जोड़ें।",
+          uploadFieldPhotoLabel: "अपनी खेत की फोटो अपलोड व तुलना करें",
+          choosePhotoBtn: "खेत की फोटो चुनें",
+          alertsHeading: "पर्यावरणीय व प्रबंधन चेतावनियां",
+          alertsLead: "हिमाचल टमाटर खेतों के लिए मौसम व प्रबंधन सावधानियां।",
+          messagesHeading: "क्षेत्रीय संदेश व सलाह इनबॉक्स",
+          messagesLead: "कृषि सलाह देखें और अपने खेत के संदेश दर्ज करें (लोकल स्टोरेज में सुरक्षित)।",
+          senderLabel: "प्रेषक / प्लॉट नाम",
+          messageInputLabel: "नया संदेश या खेत का विवरण",
+          sendMessageBtn: "संदेश भेजें"
+        }
+      };
+
+      /* ======================================================================
+         STATE & SAFE LOCALSTORAGE PERSISTENCE
+         ====================================================================== */
+      var STORAGE_KEY = "hp_tomato_calendar_v1";
+
+      function safeReadStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeWriteStorage(obj) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        } catch (err) {
+          // Ignore quota or restricted storage errors gracefully
+        }
+      }
+
+      function getDefaultRecommendedDate(district) {
+        var now = new Date();
+        var year = now.getFullYear();
+        var monthIdx = (district && typeof district.sowMonthIdx === "number") ? district.sowMonthIdx : 1;
+        var candidate = new Date(year, monthIdx, 10);
+        var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+        return candidate.getFullYear() + "-" + pad(candidate.getMonth() + 1) + "-" + pad(candidate.getDate());
+      }
+
+      var saved = safeReadStorage();
+      var state = {
+        lang: (saved && saved.lang) || "en",
+        theme: (saved && saved.theme) || "light",
+        activeTab: "dashboard",
+        districtId: (saved && saved.districtId) || "hamirpur",
+        searchQuery: "",
+        stageId: 1,
+        day: 0,
+        plotUnit: (saved && saved.plotUnit) || "bigha",
+        plotArea: (saved && saved.plotArea) || 2,
+        variety: (saved && saved.variety) || "hybrid",
+        sowingDate: (saved && saved.sowingDate) || getDefaultRecommendedDate(HP_DISTRICTS[0]),
+        fieldPhotos: (saved && Array.isArray(saved.fieldPhotos)) ? saved.fieldPhotos : [],
+        messages: (saved && Array.isArray(saved.messages) && saved.messages.length) ? saved.messages : [
+          {
+            id: "m1",
+            sender: "Dr. YSP UHF Nauni Advisory",
+            time: "Today • Advisory",
+            text: "Maintain well-drained nursery beds, stake plants before heavy fruiting, and inspect lower leaves weekly."
+          },
+          {
+            id: "m2",
+            sender: "Hamirpur Field Desk",
+            time: "Today • Field Note",
+            text: "Keep soil moisture uniform during flowering and remove bored or fallen fruits promptly."
+          }
+        ]
+      };
+
+      function persistState() {
+        safeWriteStorage({
+          lang: state.lang,
+          theme: state.theme,
+          districtId: state.districtId,
+          plotUnit: state.plotUnit,
+          plotArea: state.plotArea,
+          variety: state.variety,
+          sowingDate: state.sowingDate,
+          fieldPhotos: state.fieldPhotos,
+          messages: state.messages
+        });
+      }
+
+      function getDistrictById(id) {
+        for (var i = 0; i < HP_DISTRICTS.length; i++) {
+          if (HP_DISTRICTS[i].id === id) return HP_DISTRICTS[i];
+        }
+        return HP_DISTRICTS[0];
+      }
+
+      /* ======================================================================
+         REALISTIC BOTANICAL & ENTOMOLOGICAL SVG ARTWORK (4:3 FRAMES)
+         ====================================================================== */
+      function buildRealisticSymptomSvg(itemId, stage) {
+        if (itemId === "helicoverpa") {
+          if (stage === "early") {
+            return (
+              '<svg viewBox="0 0 400 300" role="img" aria-label="Helicoverpa armigera caterpillar boring into green tomato">' +
+                '<defs>' +
+                  '<radialGradient id="tomGreen1" cx="38%" cy="32%" r="65%">' +
+                    '<stop offset="0%" stop-color="#a7e26e"/>' +
+                    '<stop offset="58%" stop-color="#68b338"/>' +
+                    '<stop offset="100%" stop-color="#3c7a1d"/>' +
+                  '</radialGradient>' +
+                  '<linearGradient id="larvaBody" x1="0%" y1="0%" x2="100%" y2="25%">' +
+                    '<stop offset="0%" stop-color="#c6dc6b"/>' +
+                    '<stop offset="55%" stop-color="#98b847"/>' +
+                    '<stop offset="100%" stop-color="#769332"/>' +
+                  '</linearGradient>' +
+                '</defs>' +
+                '<rect width="400" height="300" fill="#e6efe3"/>' +
+                '<path d="M0 245 Q120 225 250 250 T400 240 L400 300 L0 300 Z" fill="#c7d8be"/>' +
+                '<path d="M185 38 L185 74" stroke="#3f7d20" stroke-width="7" stroke-linecap="round"/>' +
+                '<path d="M185 74 L152 62 L166 84 L142 96 L176 96 L185 114 L194 96 L228 96 L204 84 L218 62 Z" fill="#4f942b" stroke="#2f5e17" stroke-width="2"/>' +
+                '<circle cx="185" cy="176" r="92" fill="url(#tomGreen1)" stroke="#2e5c16" stroke-width="2.5"/>' +
+                '<ellipse cx="152" cy="138" rx="22" ry="11" transform="rotate(-24 152 138)" fill="#dcf5bd" opacity="0.45"/>' +
+                '<ellipse cx="222" cy="182" rx="22" ry="18" fill="#231209"/>' +
+                '<ellipse cx="222" cy="182" rx="15" ry="12" fill="#120804"/>' +
+                '<path d="M222 182 Q278 164 334 196 Q352 208 342 222 Q328 228 312 216 Q272 194 222 188 Z" fill="url(#larvaBody)" stroke="#4d631e" stroke-width="2.2"/>' +
+                '<path d="M236 179 Q276 170 318 194" stroke="#b34738" stroke-width="3.2" fill="none" stroke-dasharray="7 6" stroke-linecap="round"/>' +
+                '<circle cx="242" cy="196" r="3" fill="#4a2c18"/>' +
+                '<circle cx="250" cy="201" r="2.5" fill="#3a2010"/>' +
+              '</svg>'
+            );
+          }
+          return (
+            '<svg viewBox="0 0 400 300" role="img" aria-label="Hollowed and decaying tomato fruit after fruit borer damage">' +
+              '<defs>' +
+                '<radialGradient id="tomDamaged" cx="35%" cy="30%" r="70%">' +
+                  '<stop offset="0%" stop-color="#e38859"/>' +
+                  '<stop offset="65%" stop-color="#b8532c"/>' +
+                  '<stop offset="100%" stop-color="#752d14"/>' +
+                '</radialGradient>' +
+              '</defs>' +
+              '<rect width="400" height="300" fill="#f3ebe4"/>' +
+              '<circle cx="195" cy="164" r="94" fill="url(#tomDamaged)" stroke="#5c220e" stroke-width="2.5"/>' +
+              '<path d="M165 138 Q204 124 236 154 Q248 186 222 214 Q192 228 166 206 Q148 176 165 138 Z" fill="#3a1b0e" stroke="#240f07" stroke-width="2"/>' +
+              '<path d="M178 154 Q204 146 222 168 Q228 190 208 204 Q186 210 174 190 Z" fill="#6b3820"/>' +
+              '<circle cx="152" cy="218" r="4" fill="#3b1d0f"/>' +
+              '<circle cx="164" cy="226" r="3" fill="#3b1d0f"/>' +
+            '</svg>'
+          );
+        }
+
+        if (itemId === "whitefly") {
+          if (stage === "early") {
+            return (
+              '<svg viewBox="0 0 400 300" role="img" aria-label="Bemisia tabaci whiteflies clustered along leaf veins">' +
+                '<defs>' +
+                  '<linearGradient id="leafBlade" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                    '<stop offset="0%" stop-color="#76ba48"/>' +
+                    '<stop offset="55%" stop-color="#55942e"/>' +
+                    '<stop offset="100%" stop-color="#3a6e1c"/>' +
+                  '</linearGradient>' +
+                '</defs>' +
+                '<rect width="400" height="300" fill="#e4efe0"/>' +
+                '<path d="M15 275 Q195 155 385 30 L385 285 L15 285 Z" fill="url(#leafBlade)"/>' +
+                '<path d="M24 268 L374 38" stroke="#8fd15e" stroke-width="8" stroke-linecap="round"/>' +
+                '<path d="M95 220 L74 125 M165 174 L148 82 M235 128 L222 44 M130 197 L218 214 M200 151 L295 168" stroke="#84c754" stroke-width="4.5" stroke-linecap="round"/>' +
+                '<g transform="translate(128,136) rotate(-25)"><ellipse cx="0" cy="0" rx="12" ry="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="11" cy="0" r="3" fill="#fef08a"/></g>' +
+                '<g transform="translate(182,108) rotate(12)"><ellipse cx="0" cy="0" rx="12" ry="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="11" cy="0" r="3" fill="#fef08a"/></g>' +
+                '<g transform="translate(232,162) rotate(-14)"><ellipse cx="0" cy="0" rx="12" ry="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="11" cy="0" r="3" fill="#fef08a"/></g>' +
+                '<g transform="translate(164,202) rotate(20)"><ellipse cx="0" cy="0" rx="12" ry="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="11" cy="0" r="3" fill="#fef08a"/></g>' +
+                '<g transform="translate(268,112) rotate(-32)"><ellipse cx="0" cy="0" rx="12" ry="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="11" cy="0" r="3" fill="#fef08a"/></g>' +
+              '</svg>'
+            );
+          }
+          return (
+            '<svg viewBox="0 0 400 300" role="img" aria-label="Curled yellowed leaf with dark sooty mold">' +
+              '<rect width="400" height="300" fill="#f2efe1"/>' +
+              '<path d="M68 232 Q115 72 325 68 Q288 215 68 232 Z" fill="#c9ca49" stroke="#7d8024" stroke-width="2.5"/>' +
+              '<path d="M185 135 Q242 115 278 148 Q265 186 212 184 Q176 172 185 135 Z" fill="#272523" opacity="0.86"/>' +
+              '<path d="M115 190 Q175 162 245 132" stroke="#6c701e" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+            '</svg>'
+          );
+        }
+
+        if (itemId === "late-blight") {
+          if (stage === "early") {
+            return (
+              '<svg viewBox="0 0 400 300" role="img" aria-label="Early water-soaked late blight lesion on tomato leaflet">' +
+                '<rect width="400" height="300" fill="#e5efe5"/>' +
+                '<path d="M64 236 Q106 62 328 66 Q292 222 64 236 Z" fill="#63ab45" stroke="#3b7024" stroke-width="2.5"/>' +
+                '<path d="M72 230 L318 74" stroke="#85c965" stroke-width="4" stroke-linecap="round"/>' +
+                '<path d="M232 68 Q316 70 322 142 Q278 164 236 132 Q216 102 232 68 Z" fill="#3a5c2a" opacity="0.88"/>' +
+              '</svg>'
+            );
+          }
+          return (
+            '<svg viewBox="0 0 400 300" role="img" aria-label="Late blight dark brown lesion on tomato fruit and blighted foliage">' +
+              '<defs>' +
+                '<radialGradient id="lbFruit" cx="35%" cy="28%" r="70%">' +
+                  '<stop offset="0%" stop-color="#9ad864"/>' +
+                  '<stop offset="68%" stop-color="#5ea136"/>' +
+                  '<stop offset="100%" stop-color="#3b6e1e"/>' +
+                '</radialGradient>' +
+              '</defs>' +
+              '<rect width="400" height="300" fill="#ece7e1"/>' +
+              '<path d="M40 70 Q115 45 155 95 L95 125 Z" fill="#5c4632"/>' +
+              '<path d="M275 55 Q345 45 368 112 L312 128 Z" fill="#4f3b29"/>' +
+              '<circle cx="200" cy="166" r="90" fill="url(#lbFruit)" stroke="#315c18" stroke-width="2.5"/>' +
+              '<path d="M114 152 Q188 130 278 176 Q262 236 196 246 Q126 234 114 152 Z" fill="#472d1e" opacity="0.92"/>' +
+              '<path d="M132 162 Q188 146 254 182 Q238 222 192 228 Q144 218 132 162 Z" fill="#63402b" opacity="0.72"/>' +
+            '</svg>'
+          );
+        }
+
+        if (stage === "early") {
+          return (
+            '<svg viewBox="0 0 400 300" role="img" aria-label="Soil splash near lower tomato fruit cluster">' +
+              '<rect width="400" height="300" fill="#e9f1e6"/>' +
+              '<rect x="0" y="232" width="400" height="68" fill="#8c6748"/>' +
+              '<path d="M0 232 Q130 222 260 234 T400 228 L400 300 L0 300 Z" fill="#755337"/>' +
+              '<circle cx="200" cy="152" r="68" fill="#7ec450" stroke="#3f7521" stroke-width="2.5"/>' +
+              '<circle cx="152" cy="212" r="5" fill="#5d3f26"/>' +
+              '<circle cx="186" cy="206" r="6" fill="#5d3f26"/>' +
+              '<circle cx="222" cy="214" r="4.5" fill="#5d3f26"/>' +
+              '<circle cx="246" cy="208" r="5.5" fill="#5d3f26"/>' +
+            '</svg>'
+          );
+        }
+        return (
+          '<svg viewBox="0 0 400 300" role="img" aria-label="Buckeye rot concentric dark and light brown rings on tomato">' +
+            '<defs>' +
+              '<radialGradient id="beFruit" cx="35%" cy="28%" r="70%">' +
+                '<stop offset="0%" stop-color="#a2df6b"/>' +
+                '<stop offset="68%" stop-color="#65ab3b"/>' +
+                '<stop offset="100%" stop-color="#3e751f"/>' +
+              '</radialGradient>' +
+            '</defs>' +
+            '<rect width="400" height="300" fill="#eaf2e6"/>' +
+            '<circle cx="200" cy="158" r="90" fill="url(#beFruit)" stroke="#336119" stroke-width="2.5"/>' +
+            '<path d="M115 162 Q200 138 285 162 Q274 236 200 242 Q126 236 115 162 Z" fill="#6b4428"/>' +
+            '<path d="M130 172 Q200 154 270 172 Q260 226 200 231 Q140 226 130 172 Z" fill="#9a6841"/>' +
+            '<path d="M148 183 Q200 169 252 183 Q244 216 200 220 Q156 216 148 183 Z" fill="#54331c"/>' +
+          '</svg>'
+        );
+      }
+
+      /* ======================================================================
+         RENDERING FUNCTIONS
+         ====================================================================== */
+      function applyTheme() {
+        document.body.classList.toggle("dark-theme", state.theme === "dark");
+        var label = document.getElementById("themeToggleLabel");
+        if (label) {
+          label.textContent = state.theme === "dark"
+            ? (state.lang === "hi" ? "☀️ लाइट" : "☀️ Light")
+            : (state.lang === "hi" ? "🌙 डार्क" : "🌙 Dark");
+        }
+      }
+
+      function applyStaticTranslations() {
+        document.documentElement.lang = state.lang === "hi" ? "hi" : "en";
+        var dict = I18N[state.lang] || I18N.en;
+        document.title = dict.appTitle;
+        var langLabel = document.getElementById("langToggleLabel");
+        if (langLabel) {
+          langLabel.textContent = state.lang === "hi" ? "EN" : "हिन्दी";
+        }
+        var dict = I18N[state.lang] || I18N.en;
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key]) nodes[i].textContent = dict[key];
+        }
+        var gEl = document.getElementById("greetingText");
+        if (gEl) {
+          gEl.textContent = state.lang === "hi" ? "नमस्ते, किसान मित्र" : "Namaste, Farmer";
+        }
+        var dEl = document.getElementById("weatherDateText");
+        if (dEl) {
+          try {
+            dEl.textContent = new Date().toLocaleDateString(state.lang === "hi" ? "hi-IN" : "en-IN", {
+              weekday: "short",
+              day: "numeric",
+              month: "short"
+            });
+          } catch (e) {
+            dEl.textContent = "Tue, 1 Dec";
+          }
+        }
+      }
+
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+        var tabs = document.querySelectorAll(".nav-tab");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle("is-active", tabs[i].getAttribute("data-tab") === tabName);
+        }
+        var panels = document.querySelectorAll(".view-panel");
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle("is-active", panels[j].id === "view-" + tabName);
+        }
+      }
+
+      function renderDistrictSelectorAndWeather() {
+        var sel = document.getElementById("districtSelect");
+        var searchInput = document.getElementById("districtSearchInput");
+        var q = (state.searchQuery || "").trim().toLowerCase();
+
+        var filtered = [];
+        for (var i = 0; i < HP_DISTRICTS.length; i++) {
+          var d = HP_DISTRICTS[i];
+          var matchEn = d.name.en.toLowerCase().indexOf(q) !== -1;
+          var matchHi = d.name.hi.indexOf(q) !== -1;
+          var matchZone = d.zone.en.toLowerCase().indexOf(q) !== -1;
+          if (!q || matchEn || matchHi || matchZone) {
+            filtered.push(d);
+          }
+        }
+        if (!filtered.length) filtered = HP_DISTRICTS;
+
+        var selectedDist = getDistrictById(state.districtId);
+        var hasSelectedInFiltered = false;
+        for (var k = 0; k < filtered.length; k++) {
+          if (filtered[k].id === selectedDist.id) {
+            hasSelectedInFiltered = true;
+            break;
+          }
+        }
+        if (!hasSelectedInFiltered) {
+          selectedDist = filtered[0];
+          state.districtId = selectedDist.id;
+        }
+
+        if (sel) {
+          var html = "";
+          for (var m = 0; m < filtered.length; m++) {
+            var item = filtered[m];
+            var isSel = item.id === selectedDist.id ? " selected" : "";
+            html += '<option value="' + item.id + '"' + isSel + '>' +
+              item.name[state.lang] + " (" + item.dayTemp + "°C / " + item.nightTemp + "°C)" +
+              "</option>";
+          }
+          sel.innerHTML = html;
+        }
+
+        if (searchInput && document.activeElement !== searchInput) {
+          searchInput.placeholder = state.lang === "hi"
+            ? "जिला खोजें (जैसे हमीरपुर, सोलन)..."
+            : "Search district (e.g. Hamirpur, Solan)...";
+        }
+
+        var badge = document.getElementById("weatherDistrictBadge");
+        var dayTemp = document.getElementById("weatherDayTemp");
+        var meta = document.getElementById("weatherDayNightMeta");
+        var sowPill = document.getElementById("weatherSowWindowPill");
+        var harvPill = document.getElementById("weatherHarvestWindowPill");
+        var note = document.getElementById("weatherAgroNote");
+        var countEl = document.getElementById("districtMatchCount");
+
+        if (badge) badge.textContent = selectedDist.name[state.lang];
+        if (dayTemp) dayTemp.textContent = String(selectedDist.dayTemp);
+        if (meta) {
+          meta.textContent = (state.lang === "hi" ? "दिन " : "Day ") +
+            selectedDist.dayTemp + "°C / " +
+            (state.lang === "hi" ? "रात " : "Night ") +
+            selectedDist.nightTemp + "°C • " + selectedDist.zone[state.lang];
+        }
+        if (sowPill) {
+          sowPill.textContent = (state.lang === "hi" ? "बुवाई: " : "Sow: ") + selectedDist.sowWindow[state.lang];
+        }
+        if (harvPill) {
+          harvPill.textContent = (state.lang === "hi" ? "तुड़ाई: " : "Harvest: ") + selectedDist.harvestWindow[state.lang];
+        }
+        if (note) {
+          note.textContent = selectedDist.name[state.lang] + " • " + selectedDist.note[state.lang];
+        }
+        if (countEl) {
+          countEl.textContent = filtered.length + (state.lang === "hi" ? " / 13 जिले" : " / 13 HP Districts");
+        }
+      }
+
+      function renderAlerts() {
+        var preview = document.getElementById("dashAlertsPreview");
+        var full = document.getElementById("alertsFullList");
+        var buildItem = function (a) {
+          var cls = a.kind === "env" ? "alert-item is-env" : "alert-item is-man";
+          var pillCls = a.kind === "env" ? "pill pill-amber" : "pill pill-red";
+          return (
+            '<div class="' + cls + '">' +
+              '<div class="alert-head">' +
+                '<span class="alert-title">' + a.title[state.lang] + '</span>' +
+                '<span class="' + pillCls + '">' + a.badge[state.lang] + '</span>' +
+              '</div>' +
+              '<p class="stage-desc">' + a.body[state.lang] + '</p>' +
+            '</div>'
+          );
+        };
+        if (preview) {
+          preview.innerHTML = buildItem(ALERTS_DATA[0]) + buildItem(ALERTS_DATA[2]);
+        }
+        if (full) {
+          var allHtml = "";
+          for (var i = 0; i < ALERTS_DATA.length; i++) {
+            allHtml += buildItem(ALERTS_DATA[i]);
+          }
+          full.innerHTML = allHtml;
+        }
+      }
+
+      function renderMessages() {
+        var dashBox = document.getElementById("dashRecentMessages");
+        var fullBox = document.getElementById("messagesFullList");
+
+        var renderList = function (items, maxCount) {
+          var limit = maxCount ? Math.min(items.length, maxCount) : items.length;
+          if (!limit) return '<p class="stage-desc">No messages yet.</p>';
+          var out = "";
+          for (var i = 0; i < limit; i++) {
+            var m = items[i];
+            out += (
+              '<div class="msg-item">' +
+                '<div class="msg-meta"><strong>' + escapeHtml(m.sender) + '</strong><span>' + escapeHtml(m.time) + '</span></div>' +
+                '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
+              '</div>'
+            );
+          }
+          return out;
+        };
+
+        if (dashBox) dashBox.innerHTML = renderList(state.messages, 2);
+        if (fullBox) fullBox.innerHTML = renderList(state.messages, 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function findStageForDay(d) {
+        for (var i = 0; i < GROWTH_STAGES.length; i++) {
+          if (d >= GROWTH_STAGES[i].dayRange[0] && d <= GROWTH_STAGES[i].dayRange[1]) {
+            return GROWTH_STAGES[i];
+          }
+        }
+        return GROWTH_STAGES[0];
+      }
+
+      function renderGrowthTour() {
+        var chipsEl = document.getElementById("stageChipsContainer");
+        var slider = document.getElementById("dayScrubber");
+        var dayLabel = document.getElementById("scrubberDayLabel");
+        var stageBadge = document.getElementById("scrubberStageBadge");
+        var detailEl = document.getElementById("stageDetailCard");
+
+        var activeStage = findStageForDay(state.day);
+        state.stageId = activeStage.id;
+
+        if (chipsEl) {
+          var cHtml = "";
+          for (var i = 0; i < GROWTH_STAGES.length; i++) {
+            var st = GROWTH_STAGES[i];
+            var activeCls = st.id === activeStage.id ? "stage-chip is-active" : "stage-chip";
+            cHtml += '<button type="button" class="' + activeCls + '" data-stage-id="' + st.id + '">' +
+              st.id + ". " + st.title[state.lang] +
+              "</button>";
+          }
+          chipsEl.innerHTML = cHtml;
+        }
+
+        if (slider) slider.value = String(state.day);
+        if (dayLabel) {
+          dayLabel.textContent = (state.lang === "hi" ? "दिन " : "Day ") + state.day + " • " + activeStage.title[state.lang];
+        }
+        if (stageBadge) {
+          stageBadge.textContent = (state.lang === "hi" ? "चरण " : "Stage ") + activeStage.id + " / 5 (" + activeStage.daysLabel[state.lang] + ")";
+        }
+
+        if (detailEl) {
+          var tasks = activeStage.tasks[state.lang];
+          var liHtml = "";
+          for (var t = 0; t < tasks.length; t++) {
+            liHtml += "<li>" + tasks[t] + "</li>";
+          }
+          detailEl.innerHTML =
+            '<div class="scrubber-box" style="margin-bottom:0;">' +
+              '<div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">' + activeStage.title[state.lang] + '</div>' +
+              '<p class="stage-desc">' + activeStage.summary[state.lang] + '</p>' +
+              '<ul class="checklist">' + liHtml + '</ul>' +
+            '</div>';
+        }
+      }
+
+      function renderGanttCalendar() {
+        var table = document.getElementById("ganttTable");
+        if (!table) return;
+
+        var headHtml = '<thead><tr><th class="gantt-task-col">' + (state.lang === "hi" ? "कार्य" : "Operation") + '</th>';
+        for (var m = 0; m < MONTHS.length; m++) {
+          headHtml += '<th colspan="2">' + MONTHS[m] + '</th>';
+        }
+        headHtml += '</tr></thead>';
+
+        var bodyHtml = "<tbody>";
+        for (var r = 0; r < GANTT_ROWS.length; r++) {
+          var row = GANTT_ROWS[r];
+          bodyHtml += '<tr><td class="gantt-task-col">' + row.label[state.lang] + '</td>';
+          for (var c = 0; c < 24; c++) {
+            var val = row.cells[c] || 0;
+            var cellCls = val === 2 ? "gantt-cell gantt-peak" : (val === 1 ? "gantt-cell gantt-active" : "gantt-cell");
+            bodyHtml += '<td class="' + cellCls + '" data-row-idx="' + r + '" data-col-idx="' + c + '" title="' + row.label[state.lang] + '"></td>';
+          }
+          bodyHtml += "</tr>";
+        }
+        bodyHtml += "</tbody>";
+        table.innerHTML = headHtml + bodyHtml;
+      }
+
+      function addDaysToIsoDate(isoStr, addDays) {
+        var parts = (isoStr || "2026-02-10").split("-");
+        var y = parseInt(parts[0], 10) || 2026;
+        var mo = (parseInt(parts[1], 10) || 2) - 1;
+        var da = parseInt(parts[2], 10) || 10;
+        var dt = new Date(y, mo, da);
+        dt.setDate(dt.getDate() + addDays);
+        return dt.toLocaleDateString(state.lang === "hi" ? "hi-IN" : "en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      function renderMyPlot() {
+        var bBtn = document.getElementById("unitBighaBtn");
+        var kBtn = document.getElementById("unitKanalBtn");
+        var areaLabel = document.getElementById("plotAreaLabel");
+        var areaInput = document.getElementById("plotAreaInput");
+        var varietySelect = document.getElementById("varietySelect");
+        var sowInput = document.getElementById("sowingDateInput");
+        var grid = document.getElementById("plotMetricsGrid");
+
+        if (bBtn) bBtn.classList.toggle("is-active", state.plotUnit === "bigha");
+        if (kBtn) kBtn.classList.toggle("is-active", state.plotUnit === "kanal");
+        if (areaLabel) {
+          areaLabel.textContent = state.lang === "hi"
+            ? (state.plotUnit === "bigha" ? "प्लॉट आकार (बीघा)" : "प्लॉट आकार (कनाल)")
+            : (state.plotUnit === "bigha" ? "Plot Size (Bigha)" : "Plot Size (Kanal)");
+        }
+        if (areaInput && document.activeElement !== areaInput) {
+          areaInput.value = String(state.plotArea);
+        }
+        if (varietySelect) varietySelect.value = state.variety;
+        if (sowInput && document.activeElement !== sowInput) {
+          sowInput.value = state.sowingDate;
+        }
+
+        // 1 Bigha (HP standard ~0.08 ha) = 4 Kanals; scale inputs smoothly per unit
+        var areaNum = Math.max(0.1, parseFloat(state.plotArea) || 1);
+        var bighaEquivalent = state.plotUnit === "bigha" ? areaNum : areaNum / 4;
+        var isHybrid = state.variety === "hybrid";
+
+        var seedGrams = Math.round(bighaEquivalent * (isHybrid ? 18 : 32));
+        var fymQuintals = (bighaEquivalent * 20).toFixed(1);
+        var npkKg = (bighaEquivalent * (isHybrid ? 14 : 10)).toFixed(1);
+        var calciumSprays = Math.max(2, Math.round(bighaEquivalent * 2));
+
+        var transplantStr = addDaysToIsoDate(state.sowingDate, 28);
+        var stakingStr = addDaysToIsoDate(state.sowingDate, 48);
+        var harvestStr = addDaysToIsoDate(state.sowingDate, isHybrid ? 85 : 90);
+
+        if (grid) {
+          grid.innerHTML =
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "रोपाई तिथि" : "Transplanting (~Day 28)") + '</div><div class="metric-val">' + transplantStr + '</div></div>' +
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "सहारा व खाद (~दिन 48)" : "Staking & Top-Dress (~Day 48)") + '</div><div class="metric-val">' + stakingStr + '</div></div>' +
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "पहली तुड़ाई अनुमान" : "First Harvest (~Day 85–90)") + '</div><div class="metric-val">' + harvestStr + '</div></div>' +
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "बीज अनुमान" : "Seed Estimate") + '</div><div class="metric-val">' + seedGrams + ' g</div><div class="metric-sub">' + (isHybrid ? "Hybrid" : "Open-Pollinated") + '</div></div>' +
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "गोबर खाद (FYM)" : "FYM Estimate") + '</div><div class="metric-val">' + fymQuintals + ' q</div></div>' +
+            '<div class="metric-box"><div class="metric-label">' + (state.lang === "hi" ? "एनपीके व कैल्शियम स्प्रे" : "NPK & Calcium Sprays") + '</div><div class="metric-val">' + npkKg + ' kg NPK</div><div class="metric-sub">' + calciumSprays + ' Ca foliar rounds</div></div>';
+        }
+      }
+
+      function renderPestsAndPhotos() {
+        var container = document.getElementById("pestCardsContainer");
+        if (container) {
+          var html = "";
+          for (var i = 0; i < PEST_ITEMS.length; i++) {
+            var p = PEST_ITEMS[i];
+            var earlySvg = buildRealisticSymptomSvg(p.id, "early");
+            var endSvg = buildRealisticSymptomSvg(p.id, "end");
+
+            html +=
+              '<article class="pest-card">' +
+                '<div class="pest-top">' +
+                  '<h3 class="pest-name">' + p.name[state.lang] + '</h3>' +
+                  '<span class="pill pill-amber">' + p.badge[state.lang] + '</span>' +
+                '</div>' +
+                '<div class="stage-compare">' +
+                  '<div class="stage-box">' +
+                    '<div class="media-frame-4x3" data-zoom-pest="' + p.id + '" data-zoom-stage="early">' +
+                      earlySvg +
+                      '<span class="frame-zoom-tag">' + (state.lang === "hi" ? "प्रारंभिक • ज़ूम" : "Early • Zoom") + '</span>' +
+                    '</div>' +
+                    '<div class="stage-title">' + p.earlyTitle[state.lang] + '</div>' +
+                    '<p class="stage-desc">' + p.earlyDesc[state.lang] + '</p>' +
+                  '</div>' +
+                  '<div class="stage-box">' +
+                    '<div class="media-frame-4x3" data-zoom-pest="' + p.id + '" data-zoom-stage="end">' +
+                      endSvg +
+                      '<span class="frame-zoom-tag">' + (state.lang === "hi" ? "अंतिम • ज़ूम" : "End • Zoom") + '</span>' +
+                    '</div>' +
+                    '<div class="stage-title">' + p.endTitle[state.lang] + '</div>' +
+                    '<p class="stage-desc">' + p.endDesc[state.lang] + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="action-callout">' + p.action[state.lang] + '</div>' +
+              '</article>';
+          }
+          container.innerHTML = html;
+        }
+
+        var photoGrid = document.getElementById("userFieldPhotosList");
+        if (photoGrid) {
+          if (!state.fieldPhotos.length) {
+            photoGrid.innerHTML = '<div class="field-photo-note" style="grid-column:1/-1;margin-top:4px;">' +
+              (state.lang === "hi" ? "अभी कोई खेत की फोटो नहीं जोड़ी गई है।" : "No custom field photos uploaded yet.") +
+              "</div>";
+          } else {
+            var pHtml = "";
+            for (var f = 0; f < state.fieldPhotos.length; f++) {
+              var fp = state.fieldPhotos[f];
+              var pestObj = null;
+              for (var k = 0; k < PEST_ITEMS.length; k++) {
+                if (PEST_ITEMS[k].id === fp.targetId) {
+                  pestObj = PEST_ITEMS[k];
+                  break;
+                }
+              }
+              var refLabel = pestObj ? pestObj.name[state.lang] : fp.targetId;
+              pHtml +=
+                '<div class="field-photo-card">' +
+                  '<img src="' + fp.dataUrl + '" alt="Uploaded field sample" class="field-photo-thumb" data-photo-idx="' + f + '" />' +
+                  '<div class="field-photo-caption">' + escapeHtml(refLabel) + '</div>' +
+                  (fp.note ? '<div class="field-photo-note">' + escapeHtml(fp.note) + '</div>' : '') +
+                  '<button type="button" class="btn btn-sm" data-delete-photo="' + f + '">' +
+                    (state.lang === "hi" ? "हटाएं" : "Remove") +
+                  '</button>' +
+                '</div>';
+            }
+            photoGrid.innerHTML = pHtml;
+          }
+        }
+      }
+
+      function renderAll() {
+        applyTheme();
+        applyStaticTranslations();
+        renderDistrictSelectorAndWeather();
+        renderAlerts();
+        renderMessages();
+        renderGrowthTour();
+        renderGanttCalendar();
+        renderMyPlot();
+        renderPestsAndPhotos();
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS & SAFE INITIALIZATION
+         ====================================================================== */
+      function openZoomForSymptom(pestId, stage) {
+        var item = null;
+        for (var i = 0; i < PEST_ITEMS.length; i++) {
+          if (PEST_ITEMS[i].id === pestId) {
+            item = PEST_ITEMS[i];
+            break;
+          }
+        }
+        if (!item) return;
+        var modal = document.getElementById("zoomModal");
+        var title = document.getElementById("zoomModalTitle");
+        var body = document.getElementById("zoomModalBody");
+        var desc = document.getElementById("zoomModalDesc");
+        if (title) {
+          title.textContent = item.name[state.lang] + " — " + (stage === "early" ? item.earlyTitle[state.lang] : item.endTitle[state.lang]);
+        }
+        if (body) {
+          body.innerHTML = buildRealisticSymptomSvg(item.id, stage);
+        }
+        if (desc) {
+          desc.textContent = stage === "early" ? item.earlyDesc[state.lang] : item.endDesc[state.lang];
+        }
+        if (modal) modal.classList.add("is-open");
+      }
+
+      function openZoomForUploadedPhoto(idx) {
+        var fp = state.fieldPhotos[idx];
+        if (!fp) return;
+        var modal = document.getElementById("zoomModal");
+        var title = document.getElementById("zoomModalTitle");
+        var body = document.getElementById("zoomModalBody");
+        var desc = document.getElementById("zoomModalDesc");
+        if (title) title.textContent = fp.note || "Field Photo Sample";
+        if (body) body.innerHTML = '<img src="' + fp.dataUrl + '" alt="Field photo" />';
+        if (desc) desc.textContent = fp.note || "";
+        if (modal) modal.classList.add("is-open");
+      }
+
+      function bindEvents() {
+        var langBtn = document.getElementById("langToggleBtn");
+        if (langBtn) {
+          langBtn.addEventListener("click", function () {
+            state.lang = state.lang === "en" ? "hi" : "en";
+            persistState();
+            renderAll();
+          });
+        }
+
+        var themeBtn = document.getElementById("themeToggleBtn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", function () {
+            state.theme = state.theme === "light" ? "dark" : "light";
+            persistState();
+            renderAll();
+          });
+        }
+
+        var tabs = document.querySelectorAll(".nav-tab");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].addEventListener("click", function () {
+            var t = this.getAttribute("data-tab");
+            if (t) setActiveTab(t);
+          });
+        }
+
+        document.addEventListener("click", function (ev) {
+          var jumpEl = ev.target.closest("[data-jump-tab]");
+          if (jumpEl) {
+            var targetTab = jumpEl.getAttribute("data-jump-tab");
+            if (targetTab) {
+              setActiveTab(targetTab);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            return;
+          }
+
+          var stageChip = ev.target.closest("[data-stage-id]");
+          if (stageChip) {
+            var sid = parseInt(stageChip.getAttribute("data-stage-id"), 10);
+            for (var s = 0; s < GROWTH_STAGES.length; s++) {
+              if (GROWTH_STAGES[s].id === sid) {
+                state.day = GROWTH_STAGES[s].keyDay;
+                renderGrowthTour();
+                break;
+              }
+            }
+            return;
+          }
+
+          var gCell = ev.target.closest(".gantt-cell");
+          if (gCell) {
+            var rIdx = parseInt(gCell.getAttribute("data-row-idx"), 10);
+            var cIdx = parseInt(gCell.getAttribute("data-col-idx"), 10);
+            var row = GANTT_ROWS[rIdx];
+            var inspectBox = document.getElementById("ganttInspectBox");
+            if (row && inspectBox) {
+              var mName = MONTHS[Math.floor(cIdx / 2)];
+              var halfLabel = (cIdx % 2 === 0) ? "1st Half" : "2nd Half";
+              var activeFlag = row.cells[cIdx] === 2 ? "Peak Window" : (row.cells[cIdx] === 1 ? "Active Window" : "Off-Peak");
+              inspectBox.innerHTML =
+                "<strong>" + row.label[state.lang] + "</strong> • " + mName + " (" + halfLabel + ") — <em>" + activeFlag + "</em><br/>" +
+                "<span>" + row.note[state.lang] + "</span>";
+            }
+            return;
+          }
+
+          var zoomBox = ev.target.closest("[data-zoom-pest]");
+          if (zoomBox) {
+            openZoomForSymptom(zoomBox.getAttribute("data-zoom-pest"), zoomBox.getAttribute("data-zoom-stage"));
+            return;
+          }
+
+          var thumb = ev.target.closest("[data-photo-idx]");
+          if (thumb) {
+            openZoomForUploadedPhoto(parseInt(thumb.getAttribute("data-photo-idx"), 10));
+            return;
+          }
+
+          var delPhotoBtn = ev.target.closest("[data-delete-photo]");
+          if (delPhotoBtn) {
+            var delIdx = parseInt(delPhotoBtn.getAttribute("data-delete-photo"), 10);
+            if (!isNaN(delIdx) && delIdx >= 0 && delIdx < state.fieldPhotos.length) {
+              state.fieldPhotos.splice(delIdx, 1);
+              persistState();
+              renderPestsAndPhotos();
+            }
+          }
+        });
+
+        var distSel = document.getElementById("districtSelect");
+        if (distSel) {
+          distSel.addEventListener("change", function () {
+            state.districtId = this.value;
+            persistState();
+            renderDistrictSelectorAndWeather();
+          });
+        }
+
+        var searchInp = document.getElementById("districtSearchInput");
+        if (searchInp) {
+          searchInp.addEventListener("input", function () {
+            state.searchQuery = this.value;
+            renderDistrictSelectorAndWeather();
+          });
+        }
+
+        var goPlotBtn = document.getElementById("dashGoPlotBtn");
+        if (goPlotBtn) {
+          goPlotBtn.addEventListener("click", function () {
+            setActiveTab("my-plot");
+          });
+        }
+
+        var slider = document.getElementById("dayScrubber");
+        if (slider) {
+          slider.addEventListener("input", function () {
+            state.day = parseInt(this.value, 10) || 0;
+            renderGrowthTour();
+          });
+        }
+
+        var uBigha = document.getElementById("unitBighaBtn");
+        var uKanal = document.getElementById("unitKanalBtn");
+        if (uBigha) {
+          uBigha.addEventListener("click", function () {
+            state.plotUnit = "bigha";
+            persistState();
+            renderMyPlot();
+          });
+        }
+        if (uKanal) {
+          uKanal.addEventListener("click", function () {
+            state.plotUnit = "kanal";
+            persistState();
+            renderMyPlot();
+          });
+        }
+
+        var areaInp = document.getElementById("plotAreaInput");
+        if (areaInp) {
+          areaInp.addEventListener("input", function () {
+            var val = parseFloat(this.value);
+            state.plotArea = isNaN(val) || val <= 0 ? 1 : val;
+            persistState();
+            renderMyPlot();
+          });
+        }
+
+        var varSel = document.getElementById("varietySelect");
+        if (varSel) {
+          varSel.addEventListener("change", function () {
+            state.variety = this.value;
+            persistState();
+            renderMyPlot();
+          });
+        }
+
+        var sowInp = document.getElementById("sowingDateInput");
+        if (sowInp) {
+          sowInp.addEventListener("change", function () {
+            if (this.value) {
+              state.sowingDate = this.value;
+              persistState();
+              renderMyPlot();
+            }
+          });
+        }
+
+        var recBtn = document.getElementById("useRecommendedDateBtn");
+        if (recBtn) {
+          recBtn.addEventListener("click", function () {
+            var dist = getDistrictById(state.districtId);
+            state.sowingDate = getDefaultRecommendedDate(dist);
+            persistState();
+            renderMyPlot();
+            var toast = document.getElementById("plotActionToast");
+            if (toast) toast.textContent = state.lang === "hi" ? "अनुशंसित तिथि लागू की गई।" : "Recommended sowing date applied.";
+          });
+        }
+
+        var copyBtn = document.getElementById("copyPlanBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            var dist = getDistrictById(state.districtId);
+            var summaryText = [
+              "HP Tomato Crop Plan (" + dist.name.en + ")",
+              "Plot: " + state.plotArea + " " + state.plotUnit,
+              "Variety: " + state.variety,
+              "Nursery Sowing: " + state.sowingDate,
+              "Transplanting (~Day 28): " + addDaysToIsoDate(state.sowingDate, 28),
+              "First Harvest (~Day 85-90): " + addDaysToIsoDate(state.sowingDate, state.variety === "hybrid" ? 85 : 90)
+            ].join("\n");
+
+            var copied = false;
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = summaryText;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              copied = document.execCommand("copy");
+              document.body.removeChild(ta);
+            } catch (e) {
+              copied = false;
+            }
+
+            var toast = document.getElementById("plotActionToast");
+            if (toast) {
+              toast.textContent = copied
+                ? (state.lang === "hi" ? "योजना क्लिपबोर्ड पर कॉपी हो गई।" : "Plot plan copied to clipboard.")
+                : summaryText;
+            }
+          });
+        }
+
+        var printBtn = document.getElementById("printPlanBtn");
+        if (printBtn) {
+          printBtn.addEventListener("click", function () {
+            try {
+              window.print();
+            } catch (e) {
+              var toast = document.getElementById("plotActionToast");
+              if (toast) toast.textContent = "Use your browser menu to Print or Save as PDF.";
+            }
+          });
+        }
+
+        var photoFileInput = document.getElementById("fieldPhotoFileInput");
+        if (photoFileInput) {
+          photoFileInput.addEventListener("change", function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var statusEl = document.getElementById("fieldPhotoStatus");
+            if (typeof FileReader === "undefined") {
+              if (statusEl) statusEl.textContent = "Photo preview not supported in this browser.";
+              return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              var targetSel = document.getElementById("uploadTargetSelect");
+              var noteInp = document.getElementById("uploadNoteInput");
+              var entry = {
+                targetId: targetSel ? targetSel.value : "helicoverpa",
+                note: noteInp ? noteInp.value.trim() : "",
+                dataUrl: ev.target.result
+              };
+              state.fieldPhotos.unshift(entry);
+              if (state.fieldPhotos.length > 9) state.fieldPhotos.length = 9;
+              persistState();
+              renderPestsAndPhotos();
+              if (noteInp) noteInp.value = "";
+              if (statusEl) statusEl.textContent = state.lang === "hi" ? "फोटो सहेजी गई।" : "Field photo added.";
+            };
+            reader.readAsDataURL(file);
+            this.value = "";
+          });
+        }
+
+        var dashSaveNoteBtn = document.getElementById("dashSaveNoteBtn");
+        if (dashSaveNoteBtn) {
+          dashSaveNoteBtn.addEventListener("click", function () {
+            var inp = document.getElementById("dashQuickNoteInput");
+            var toast = document.getElementById("dashNoteToast");
+            var txt = inp ? inp.value.trim() : "";
+            if (!txt) {
+              if (toast) toast.textContent = state.lang === "hi" ? "कृपया पहले कोई नोट लिखें।" : "Please enter a field note first.";
+              return;
+            }
+            var dist = getDistrictById(state.districtId);
+            state.messages.unshift({
+              id: "msg-" + Date.now(),
+              sender: dist.name[state.lang] + " Field Note",
+              time: "Just now",
+              text: txt
+            });
+            if (inp) inp.value = "";
+            persistState();
+            renderMessages();
+            if (toast) toast.textContent = state.lang === "hi" ? "संदेश सहेजा गया।" : "Field message saved.";
+          });
+        }
+
+        var sendMsgBtn = document.getElementById("sendMessageBtn");
+        if (sendMsgBtn) {
+          sendMsgBtn.addEventListener("click", function () {
+            var senderInp = document.getElementById("inboxSenderInput");
+            var bodyInp = document.getElementById("inboxMessageInput");
+            var toast = document.getElementById("inboxToast");
+            var bodyTxt = bodyInp ? bodyInp.value.trim() : "";
+            if (!bodyTxt) {
+              if (toast) toast.textContent = state.lang === "hi" ? "कृपया संदेश लिखें।" : "Please write a message first.";
+              return;
+            }
+            var senderTxt = (senderInp && senderInp.value.trim()) ? senderInp.value.trim() : "Farmer Plot";
+            state.messages.unshift({
+              id: "msg-" + Date.now(),
+              sender: senderTxt,
+              time: "Just now",
+              text: bodyTxt
+            });
+            if (bodyInp) bodyInp.value = "";
+            persistState();
+            renderMessages();
+            if (toast) toast.textContent = state.lang === "hi" ? "संदेश इनबॉक्स में जुड़ गया।" : "Message posted to inbox.";
+          });
+        }
+
+        var closeZoomBtn = document.getElementById("closeZoomBtn");
+        var zoomModal = document.getElementById("zoomModal");
+        var dashPhotoFrame = document.getElementById("dashFarmPhotoFrame");
+        if (dashPhotoFrame && zoomModal) {
+          var openDashPhotoZoom = function () {
+            var title = document.getElementById("zoomModalTitle");
+            var body = document.getElementById("zoomModalBody");
+            var desc = document.getElementById("zoomModalDesc");
+            var svgNode = dashPhotoFrame.querySelector("svg");
+            if (title) {
+              title.textContent = state.lang === "hi"
+                ? "हिमाचल टमाटर खेत की देखभाल व सहारा सहित तुड़ाई"
+                : "Himachal Tomato Field Care & Staked Harvest";
+            }
+            if (body && svgNode) {
+              body.innerHTML = svgNode.outerHTML;
+            }
+            if (desc) {
+              desc.textContent = state.lang === "hi"
+                ? "स्वस्थ बेल प्रबंधन, फल गुच्छा जांच व सुबह की तुड़ाई।"
+                : "Healthy vine training, fruit cluster inspection, and morning picking.";
+            }
+            zoomModal.classList.add("is-open");
+          };
+          dashPhotoFrame.addEventListener("click", openDashPhotoZoom);
+          dashPhotoFrame.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              openDashPhotoZoom();
+            }
+          });
+        }
+
+        if (closeZoomBtn && zoomModal) {
+          closeZoomBtn.addEventListener("click", function () {
+            zoomModal.classList.remove("is-open");
+          });
+          zoomModal.addEventListener("click", function (ev) {
+            if (ev.target === zoomModal) {
+              zoomModal.classList.remove("is-open");
+            }
+          });
+        }
+      }
+
+      function initApp() {
+        try {
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          var root = document.getElementById("appRoot");
+          if (root) {
+          root.innerHTML = '<div class="card"><strong>Tomato Crop Calender</strong><p class="stage-desc">Display fallback active.</p></div>';
+        }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
